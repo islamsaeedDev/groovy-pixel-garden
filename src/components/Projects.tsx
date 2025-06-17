@@ -1,12 +1,14 @@
 
 import { useState } from 'react';
-import { Github, ExternalLink, Code, Palette, Database } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Github, ExternalLink, Code, Eye } from 'lucide-react';
 
 const Projects = () => {
   const [hoveredProject, setHoveredProject] = useState<number | null>(null);
 
   const projects = [
     {
+      id: "ecommerce-dashboard",
       title: "E-Commerce Dashboard",
       description: "A comprehensive admin dashboard for managing online store operations with real-time analytics and inventory management.",
       technologies: ["React", "TypeScript", "Redux", "Chart.js"],
@@ -17,6 +19,7 @@ const Projects = () => {
       color: "from-blue-500 to-purple-600"
     },
     {
+      id: "task-management",
       title: "Task Management System",
       description: "Collaborative project management tool with drag-and-drop functionality, team collaboration features, and progress tracking.",
       technologies: ["React", "Node.js", "MongoDB", "Socket.io"],
@@ -27,6 +30,7 @@ const Projects = () => {
       color: "from-green-500 to-teal-600"
     },
     {
+      id: "weather-app",
       title: "Weather Forecast App",
       description: "Modern weather application with location-based forecasts, interactive maps, and detailed weather analytics.",
       technologies: ["React", "API Integration", "CSS3", "Geolocation"],
@@ -37,6 +41,7 @@ const Projects = () => {
       color: "from-orange-500 to-red-600"
     },
     {
+      id: "restaurant-website",
       title: "Restaurant Website",
       description: "Responsive restaurant website with online reservation system, menu showcase, and customer review management.",
       technologies: ["React", "Bootstrap", "PHP", "MySQL"],
@@ -110,6 +115,12 @@ const Projects = () => {
                 <div className={`absolute top-4 right-4 flex gap-2 transition-all duration-300 ${
                   hoveredProject === index ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-2'
                 }`}>
+                  <Link
+                    to={`/project/${project.id}`}
+                    className="w-10 h-10 bg-white/90 rounded-full flex items-center justify-center hover:bg-white transition-all duration-300 transform hover:scale-110"
+                  >
+                    <Eye className="w-5 h-5 text-gray-700" />
+                  </Link>
                   <a
                     href={project.github}
                     target="_blank"
@@ -141,16 +152,18 @@ const Projects = () => {
                   </div>
                 </div>
 
-                <h3 className="text-xl font-bold text-gray-800 mb-3 group-hover:text-portfolio-primary transition-colors duration-300">
-                  {project.title}
-                </h3>
+                <Link to={`/project/${project.id}`}>
+                  <h3 className="text-xl font-bold text-gray-800 mb-3 group-hover:text-portfolio-primary transition-colors duration-300 cursor-pointer">
+                    {project.title}
+                  </h3>
+                </Link>
                 
                 <p className="text-gray-600 leading-relaxed mb-4">
                   {project.description}
                 </p>
 
                 {/* Technologies */}
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2 mb-4">
                   {project.technologies.map((tech, techIndex) => (
                     <span
                       key={techIndex}
@@ -160,6 +173,15 @@ const Projects = () => {
                     </span>
                   ))}
                 </div>
+
+                {/* View Details Button */}
+                <Link
+                  to={`/project/${project.id}`}
+                  className="inline-flex items-center gap-2 text-portfolio-primary hover:text-portfolio-secondary transition-colors duration-300 font-medium"
+                >
+                  <Eye className="w-4 h-4" />
+                  View Details
+                </Link>
               </div>
 
               {/* Bottom Border Animation */}
