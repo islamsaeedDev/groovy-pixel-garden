@@ -1,13 +1,27 @@
-
 import { Calendar, MapPin, Briefcase } from 'lucide-react';
 
 const Experience = () => {
   const experiences = [
     {
+      title: "Frontend Developer",
+      company: "Freelancer",
+      type: "Freelance",
+      duration: "Current",
+      location: "Remote",
+      responsibilities: [
+        "Develop responsive web applications for various clients using React, TypeScript, and modern frontend technologies",
+        "Create custom UI components and implement pixel-perfect designs from Figma mockups",
+        "Collaborate with clients to understand requirements and deliver high-quality solutions on time",
+        "Optimize applications for performance and ensure cross-browser compatibility",
+        "Provide ongoing maintenance and support for client projects"
+      ],
+      color: "from-purple-500 to-pink-600"
+    },
+    {
       title: "Front End Developer",
       company: "Penta-b",
       type: "Full-time",
-      duration: "2y 9 months (till now)",
+      duration: "2y 9 months",
       location: "Remote",
       responsibilities: [
         "Translate design mockups and wireframes into high-quality, responsive, front-end code",
@@ -21,7 +35,7 @@ const Experience = () => {
       title: "UI Developer",
       company: "mostaql website",
       type: "Freelance",
-      duration: "Ongoing",
+      duration: "Previous Projects",
       location: "Remote",
       responsibilities: [
         "Develop new user-facing features and web design is optimized for smartphones",
