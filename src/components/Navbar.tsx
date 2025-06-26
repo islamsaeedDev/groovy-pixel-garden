@@ -64,7 +64,11 @@ const Navbar = () => {
             <a 
               href="#home" 
               onClick={(e) => { e.preventDefault(); scrollToSection('#home'); }}
-              className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-white hover:text-portfolio-primary transition-colors"
+              className={`text-xl sm:text-2xl font-bold transition-colors ${
+                isScrolled 
+                  ? 'text-gray-900 dark:text-white hover:text-portfolio-primary' 
+                  : 'text-white hover:text-white/80'
+              }`}
             >
               Islam Saeed
             </a>
@@ -79,13 +83,18 @@ const Navbar = () => {
                 onClick={(e) => { e.preventDefault(); scrollToSection(item.href); }}
                 className={`relative px-3 py-2 text-sm font-medium transition-colors duration-300 ${
                   activeSection === item.id
-                    ? 'text-portfolio-primary'
-                    : 'text-gray-700 dark:text-gray-300 hover:text-portfolio-primary'
+                    ? (isScrolled ? 'text-portfolio-primary' : 'text-white font-semibold')
+                    : (isScrolled 
+                        ? 'text-gray-700 dark:text-gray-300 hover:text-portfolio-primary' 
+                        : 'text-white/90 hover:text-white'
+                      )
                 }`}
               >
                 {item.label}
                 {activeSection === item.id && (
-                  <span className="absolute bottom-0 left-0 w-full h-0.5 bg-portfolio-primary transform origin-left animate-scale-in"></span>
+                  <span className={`absolute bottom-0 left-0 w-full h-0.5 transform origin-left animate-scale-in ${
+                    isScrolled ? 'bg-portfolio-primary' : 'bg-white'
+                  }`}></span>
                 )}
               </a>
             ))}
@@ -97,7 +106,10 @@ const Navbar = () => {
               asChild
               variant="outline" 
               size="sm"
-              className="bg-white/10 border-white/20 hover:bg-white/20"
+              className={isScrolled 
+                ? "border-gray-300 text-gray-700 hover:bg-gray-100 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800" 
+                : "bg-white/10 border-white/20 text-white hover:bg-white/20"
+              }
             >
               <a 
                 href="/cv.pdf" 
@@ -116,7 +128,11 @@ const Navbar = () => {
             <ThemeToggle />
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="p-2 text-gray-700 dark:text-gray-300 hover:text-portfolio-primary transition-colors"
+              className={`p-2 transition-colors ${
+                isScrolled 
+                  ? 'text-gray-700 dark:text-gray-300 hover:text-portfolio-primary' 
+                  : 'text-white hover:text-white/80'
+              }`}
               aria-label="Toggle mobile menu"
             >
               {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -139,7 +155,7 @@ const Navbar = () => {
                 className={`block px-4 py-3 text-base font-medium transition-colors duration-300 rounded-md mx-2 ${
                   activeSection === item.id
                     ? 'text-portfolio-primary bg-portfolio-primary/10'
-                    : 'text-gray-700 dark:text-gray-300 hover:text-portfolio-primary hover:bg-gray-100 dark:hover:bg-gray-800'
+                    : 'text-gray-800 dark:text-gray-300 hover:text-portfolio-primary hover:bg-gray-100 dark:hover:bg-gray-800'
                 }`}
               >
                 {item.label}
