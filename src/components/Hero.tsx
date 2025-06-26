@@ -1,6 +1,8 @@
 
 import { useState, useEffect } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Download } from 'lucide-react';
+import { ThemeToggle } from './ThemeToggle';
+import { Button } from "@/components/ui/button";
 
 const Hero = () => {
   const [text, setText] = useState('');
@@ -21,7 +23,31 @@ const Hero = () => {
   }, []);
 
   return (
-    <section className="min-h-screen flex items-center justify-center relative overflow-hidden bg-gradient-to-br from-portfolio-primary via-portfolio-secondary to-portfolio-accent">
+    <section className="min-h-screen flex items-center justify-center relative overflow-hidden bg-gradient-to-br from-portfolio-primary via-portfolio-secondary to-portfolio-accent dark:from-gray-900 dark:via-gray-800 dark:to-gray-700">
+      {/* Theme Toggle */}
+      <div className="absolute top-6 right-6 z-20">
+        <ThemeToggle />
+      </div>
+
+      {/* CV Download Link */}
+      <div className="absolute top-6 left-6 z-20">
+        <Button 
+          asChild
+          variant="outline" 
+          size="sm"
+          className="bg-white/10 border-white/20 hover:bg-white/20 text-white hover:text-white"
+        >
+          <a 
+            href="/cv.pdf" 
+            download="Islam_Saeed_Said_CV.pdf"
+            className="flex items-center gap-2"
+          >
+            <Download className="w-4 h-4" />
+            Download CV
+          </a>
+        </Button>
+      </div>
+      
       {/* Animated background elements */}
       <div className="absolute inset-0 overflow-hidden">
         <div className="absolute -top-40 -right-40 w-80 h-80 bg-white opacity-10 rounded-full animate-pulse-slow"></div>
