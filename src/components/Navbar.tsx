@@ -57,21 +57,21 @@ const Navbar = () => {
         ? 'bg-white/90 dark:bg-gray-900/90 backdrop-blur-md shadow-lg' 
         : 'bg-transparent'
     }`}>
-      <div className="container mx-auto px-6">
+      <div className="container mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <div className="flex-shrink-0">
             <a 
               href="#home" 
               onClick={(e) => { e.preventDefault(); scrollToSection('#home'); }}
-              className="text-2xl font-bold text-gray-800 dark:text-white hover:text-portfolio-primary transition-colors"
+              className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-white hover:text-portfolio-primary transition-colors"
             >
               Islam Saeed
             </a>
           </div>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-8">
+          <div className="hidden lg:flex items-center space-x-8">
             {navItems.map((item) => (
               <a
                 key={item.id}
@@ -91,8 +91,8 @@ const Navbar = () => {
             ))}
           </div>
 
-          {/* Right side buttons */}
-          <div className="hidden md:flex items-center space-x-4">
+          {/* Right side buttons - Desktop */}
+          <div className="hidden lg:flex items-center space-x-4">
             <Button 
               asChild
               variant="outline" 
@@ -112,11 +112,12 @@ const Navbar = () => {
           </div>
 
           {/* Mobile menu button */}
-          <div className="md:hidden flex items-center space-x-2">
+          <div className="lg:hidden flex items-center space-x-2">
             <ThemeToggle />
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="text-gray-700 dark:text-gray-300 hover:text-portfolio-primary transition-colors"
+              className="p-2 text-gray-700 dark:text-gray-300 hover:text-portfolio-primary transition-colors"
+              aria-label="Toggle mobile menu"
             >
               {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
@@ -124,25 +125,27 @@ const Navbar = () => {
         </div>
 
         {/* Mobile Navigation */}
-        <div className={`md:hidden transition-all duration-300 overflow-hidden ${
-          isMobileMenuOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
+        <div className={`lg:hidden transition-all duration-300 ease-in-out ${
+          isMobileMenuOpen 
+            ? 'max-h-screen opacity-100 visible' 
+            : 'max-h-0 opacity-0 invisible overflow-hidden'
         }`}>
-          <div className="py-4 space-y-4">
+          <div className="py-4 space-y-2 bg-white/95 dark:bg-gray-900/95 backdrop-blur-md rounded-lg mt-2 mx-2 shadow-lg">
             {navItems.map((item) => (
               <a
                 key={item.id}
                 href={item.href}
                 onClick={(e) => { e.preventDefault(); scrollToSection(item.href); }}
-                className={`block px-3 py-2 text-base font-medium transition-colors duration-300 ${
+                className={`block px-4 py-3 text-base font-medium transition-colors duration-300 rounded-md mx-2 ${
                   activeSection === item.id
-                    ? 'text-portfolio-primary'
-                    : 'text-gray-700 dark:text-gray-300 hover:text-portfolio-primary'
+                    ? 'text-portfolio-primary bg-portfolio-primary/10'
+                    : 'text-gray-700 dark:text-gray-300 hover:text-portfolio-primary hover:bg-gray-100 dark:hover:bg-gray-800'
                 }`}
               >
                 {item.label}
               </a>
             ))}
-            <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
+            <div className="pt-4 px-2 border-t border-gray-200 dark:border-gray-700">
               <Button 
                 asChild
                 variant="outline" 
