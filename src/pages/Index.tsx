@@ -6,6 +6,7 @@ import Skills from '../components/Skills';
 import Projects from '../components/Projects';
 import Experience from '../components/Experience';
 import Contact from '../components/Contact';
+import GoToTopButton from '../components/GoToTopButton';
 
 const Index = () => {
   return (
@@ -27,6 +28,7 @@ const Index = () => {
       <div id="contact">
         <Contact />
       </div>
+      <GoToTopButton />
     </div>
   );
 };

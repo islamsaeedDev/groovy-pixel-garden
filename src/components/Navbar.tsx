@@ -1,9 +1,9 @@
 
 import { useState, useEffect } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, Download } from 'lucide-react';
 import { ThemeToggle } from './ThemeToggle';
 import { Button } from "@/components/ui/button";
-import { Download } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 const Navbar = () => {
   const [activeSection, setActiveSection] = useState('home');
@@ -52,11 +52,12 @@ const Navbar = () => {
   };
 
   return (
-    <nav className={`fixed top-0 w-full z-50 transition-all duration-300 ${
+    <nav className={cn(
+      'fixed top-0 w-full z-50 transition-all duration-300 border-b',
       isScrolled 
-        ? 'bg-white/90 dark:bg-gray-900/90 backdrop-blur-md shadow-lg' 
-        : 'bg-transparent'
-    }`}>
+        ? 'bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-border shadow-sm' 
+        : 'bg-transparent border-transparent'
+    )}>
       <div className="container mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
@@ -64,11 +65,12 @@ const Navbar = () => {
             <a 
               href="#home" 
               onClick={(e) => { e.preventDefault(); scrollToSection('#home'); }}
-              className={`text-xl sm:text-2xl font-bold transition-colors ${
+              className={cn(
+                'text-xl sm:text-2xl font-bold transition-colors',
                 isScrolled 
-                  ? 'text-gray-900 dark:text-white hover:text-portfolio-primary' 
+                  ? 'text-foreground hover:text-primary' 
                   : 'text-white hover:text-white/80'
-              }`}
+              )}
             >
               Islam Saeed
             </a>
@@ -81,20 +83,22 @@ const Navbar = () => {
                 key={item.id}
                 href={item.href}
                 onClick={(e) => { e.preventDefault(); scrollToSection(item.href); }}
-                className={`relative px-3 py-2 text-sm font-medium transition-colors duration-300 ${
+                className={cn(
+                  'relative px-3 py-2 text-sm font-medium transition-colors duration-300',
                   activeSection === item.id
-                    ? (isScrolled ? 'text-portfolio-primary' : 'text-white font-semibold')
+                    ? (isScrolled ? 'text-primary font-semibold' : 'text-white font-semibold')
                     : (isScrolled 
-                        ? 'text-gray-700 dark:text-gray-300 hover:text-portfolio-primary' 
+                        ? 'text-muted-foreground hover:text-primary' 
                         : 'text-white/90 hover:text-white'
                       )
-                }`}
+                )}
               >
                 {item.label}
                 {activeSection === item.id && (
-                  <span className={`absolute bottom-0 left-0 w-full h-0.5 transform origin-left animate-scale-in ${
-                    isScrolled ? 'bg-portfolio-primary' : 'bg-white'
-                  }`}></span>
+                  <span className={cn(
+                    'absolute bottom-0 left-0 w-full h-0.5 transform origin-left animate-scale-in',
+                    isScrolled ? 'bg-primary' : 'bg-white'
+                  )}></span>
                 )}
               </a>
             ))}
@@ -106,10 +110,11 @@ const Navbar = () => {
               asChild
               variant="outline" 
               size="sm"
-              className={isScrolled 
-                ? "border-gray-300 text-gray-700 hover:bg-gray-100 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800" 
-                : "bg-white/10 border-white/20 text-white hover:bg-white/20"
-              }
+              className={cn(
+                isScrolled 
+                  ? "border-input text-foreground hover:bg-accent hover:text-accent-foreground" 
+                  : "bg-white/10 border-white/20 text-white hover:bg-white/20"
+              )}
             >
               <a 
                 href="/cv.pdf" 
@@ -128,11 +133,12 @@ const Navbar = () => {
             <ThemeToggle />
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className={`p-2 transition-colors ${
+              className={cn(
+                'p-2 transition-colors',
                 isScrolled 
-                  ? 'text-gray-700 dark:text-gray-300 hover:text-portfolio-primary' 
+                  ? 'text-muted-foreground hover:text-primary' 
                   : 'text-white hover:text-white/80'
-              }`}
+              )}
               aria-label="Toggle mobile menu"
             >
               {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -146,22 +152,23 @@ const Navbar = () => {
             ? 'max-h-screen opacity-100 visible' 
             : 'max-h-0 opacity-0 invisible overflow-hidden'
         }`}>
-          <div className="py-4 space-y-2 bg-white/95 dark:bg-gray-900/95 backdrop-blur-md rounded-lg mt-2 mx-2 shadow-lg">
+          <div className="py-4 space-y-2 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 rounded-lg mt-2 mx-2 shadow-lg border">
             {navItems.map((item) => (
               <a
                 key={item.id}
                 href={item.href}
                 onClick={(e) => { e.preventDefault(); scrollToSection(item.href); }}
-                className={`block px-4 py-3 text-base font-medium transition-colors duration-300 rounded-md mx-2 ${
+                className={cn(
+                  'block px-4 py-3 text-base font-medium transition-colors duration-300 rounded-md mx-2',
                   activeSection === item.id
-                    ? 'text-portfolio-primary bg-portfolio-primary/10'
-                    : 'text-gray-800 dark:text-gray-300 hover:text-portfolio-primary hover:bg-gray-100 dark:hover:bg-gray-800'
-                }`}
+                    ? 'text-primary bg-primary/10'
+                    : 'text-foreground hover:text-primary hover:bg-accent'
+                )}
               >
                 {item.label}
               </a>
             ))}
-            <div className="pt-4 px-2 border-t border-gray-200 dark:border-gray-700">
+            <div className="pt-4 px-2 border-t border-border">
               <Button 
                 asChild
                 variant="outline" 
