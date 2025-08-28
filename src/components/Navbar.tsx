@@ -53,7 +53,7 @@ const Navbar = () => {
 
   return (
     <nav className={cn(
-      'fixed top-0 w-full z-50 transition-all duration-300 border-b',
+      'fixed top-0 left-0 right-0 w-full z-50 transition-all duration-300 border-b',
       isScrolled 
         ? 'bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-border shadow-sm' 
         : 'bg-transparent border-transparent'
