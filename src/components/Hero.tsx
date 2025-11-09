@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Download } from 'lucide-react';
 import { useGsapAnimations } from '../hooks/useGsapAnimations';
 
 const Hero = () => {
@@ -49,6 +49,14 @@ const Hero = () => {
               className="bg-white text-portfolio-primary px-8 py-3 rounded-full font-medium hover:bg-white/90 transition-all duration-300 transform hover:scale-105 shadow-lg"
             >
               Learn More
+            </a>
+            <a 
+              href="/cv.pdf" 
+              download="Islam_Saeed_Said_CV.pdf"
+              className="bg-white/10 backdrop-blur-sm border-2 border-white text-white px-8 py-3 rounded-full font-medium hover:bg-white hover:text-portfolio-primary transition-all duration-300 transform hover:scale-105 flex items-center gap-2"
+            >
+              <Download className="w-5 h-5" />
+              Download CV
             </a>
             <a 
               href="#contact" 
