@@ -99,6 +99,12 @@
   --portfolio-accent: 195 100% 60%; /* #00d4ff */
 }
 
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 80px;
+}
+
 @layer base {
   * {
     @apply border-border;
