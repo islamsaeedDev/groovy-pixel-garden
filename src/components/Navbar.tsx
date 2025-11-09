@@ -43,10 +43,13 @@ const Navbar = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const scrollToSection = (href: string) => {
-    const element = document.querySelector(href);
+  const scrollToSection = (sectionId: string) => {
+    const element = document.getElementById(sectionId);
     if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
+      element.scrollIntoView({ 
+        behavior: 'smooth',
+        block: 'start'
+      });
     }
     setIsMobileMenuOpen(false);
   };
@@ -64,7 +67,7 @@ const Navbar = () => {
           <div className="flex-shrink-0">
             <a 
               href="#home" 
-              onClick={(e) => { e.preventDefault(); scrollToSection('#home'); }}
+              onClick={(e) => { e.preventDefault(); scrollToSection('home'); }}
               className={cn(
                 'text-xl sm:text-2xl font-bold transition-colors',
                 isScrolled 
@@ -82,7 +85,7 @@ const Navbar = () => {
               <a
                 key={item.id}
                 href={item.href}
-                onClick={(e) => { e.preventDefault(); scrollToSection(item.href); }}
+                onClick={(e) => { e.preventDefault(); scrollToSection(item.id); }}
                 className={cn(
                   'relative px-3 py-2 text-sm font-medium transition-colors duration-300',
                   activeSection === item.id
@@ -157,7 +160,7 @@ const Navbar = () => {
               <a
                 key={item.id}
                 href={item.href}
-                onClick={(e) => { e.preventDefault(); scrollToSection(item.href); }}
+                onClick={(e) => { e.preventDefault(); scrollToSection(item.id); }}
                 className={cn(
                   'block px-4 py-3 text-base font-medium transition-colors duration-300 rounded-md mx-2',
                   activeSection === item.id
