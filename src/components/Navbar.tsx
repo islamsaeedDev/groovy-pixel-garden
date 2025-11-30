@@ -1,14 +1,18 @@
-
 import { useState, useEffect } from 'react';
-import { Menu, X, Download } from 'lucide-react';
+import { Menu, X, Download, Shield } from 'lucide-react';
 import { ThemeToggle } from './ThemeToggle';
 import { Button } from "@/components/ui/button";
 import { cn } from '@/lib/utils';
+import { supabase } from '@/integrations/supabase/client';
+import { useNavigate } from 'react-router-dom';
+import type { Session } from '@supabase/supabase-js';
 
 const Navbar = () => {
   const [activeSection, setActiveSection] = useState('home');
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [session, setSession] = useState<Session | null>(null);
+  const navigate = useNavigate();
 
   const navItems = [
     { id: 'home', label: 'Home', href: '#home' },
@@ -41,6 +45,20 @@ const Navbar = () => {
 
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => {
+    // Check for existing session
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+    });
+
+    // Listen for auth changes
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      setSession(session);
+    });
+
+    return () => subscription.unsubscribe();
   }, []);
 
   const scrollToSection = (sectionId: string) => {
@@ -109,6 +127,21 @@ const Navbar = () => {
 
           {/* Right side buttons - Desktop */}
           <div className="hidden lg:flex items-center space-x-4">
+            {session && (
+              <Button 
+                onClick={() => navigate('/admin')}
+                variant="outline" 
+                size="sm"
+                className={cn(
+                  isScrolled 
+                    ? "border-input text-foreground hover:bg-accent hover:text-accent-foreground" 
+                    : "bg-white/10 border-white/20 text-white hover:bg-white/20"
+                )}
+              >
+                <Shield className="w-4 h-4 mr-2" />
+                Admin
+              </Button>
+            )}
             <Button 
               asChild
               variant="outline" 
@@ -171,7 +204,18 @@ const Navbar = () => {
                 {item.label}
               </a>
             ))}
-            <div className="pt-4 px-2 border-t border-border">
+            <div className="pt-4 px-2 border-t border-border space-y-2">
+              {session && (
+                <Button 
+                  onClick={() => navigate('/admin')}
+                  variant="outline" 
+                  size="sm"
+                  className="w-full"
+                >
+                  <Shield className="w-4 h-4 mr-2" />
+                  Admin Dashboard
+                </Button>
+              )}
               <Button 
                 asChild
                 variant="outline" 
