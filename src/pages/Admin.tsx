@@ -8,6 +8,8 @@ import { toast } from 'sonner';
 import ProjectsManager from '@/components/admin/ProjectsManager';
 import SkillsManager from '@/components/admin/SkillsManager';
 import ExperienceManager from '@/components/admin/ExperienceManager';
+import AboutManager from '@/components/admin/AboutManager';
+import ContactManager from '@/components/admin/ContactManager';
 
 const Admin = () => {
   const navigate = useNavigate();
@@ -45,10 +47,12 @@ const Admin = () => {
 
       <main className="container mx-auto px-4 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-3 mb-8">
+          <TabsList className="grid w-full grid-cols-5 mb-8">
             <TabsTrigger value="projects">Projects</TabsTrigger>
             <TabsTrigger value="skills">Skills</TabsTrigger>
             <TabsTrigger value="experience">Experience</TabsTrigger>
+            <TabsTrigger value="about">About</TabsTrigger>
+            <TabsTrigger value="contact">Contact</TabsTrigger>
           </TabsList>
 
           <TabsContent value="projects">
@@ -61,6 +65,14 @@ const Admin = () => {
 
           <TabsContent value="experience">
             <ExperienceManager />
+          </TabsContent>
+
+          <TabsContent value="about">
+            <AboutManager />
+          </TabsContent>
+
+          <TabsContent value="contact">
+            <ContactManager />
           </TabsContent>
         </Tabs>
       </main>
