@@ -93,7 +93,7 @@ const Navbar = () => {
                   : 'text-white hover:text-white/80'
               )}
             >
-              Islam Saeed
+              Portfolio
             </a>
           </div>
 
@@ -117,7 +117,7 @@ const Navbar = () => {
                 {item.label}
                 {activeSection === item.id && (
                   <span className={cn(
-                    'absolute bottom-0 left-0 w-full h-0.5 transform origin-left animate-scale-in',
+                    'absolute bottom-0 left-0 w-full h-0.5 transform origin-left',
                     isScrolled ? 'bg-primary' : 'bg-white'
                   )}></span>
                 )}

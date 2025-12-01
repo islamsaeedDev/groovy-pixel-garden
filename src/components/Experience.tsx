@@ -49,9 +49,9 @@ const Experience = () => {
   ];
 
   return (
-    <section className="py-20 bg-white">
+    <section id="experience" className="py-20 bg-white dark:bg-gray-900 animate-section">
       <div className="container mx-auto px-6">
-        <div className="text-center mb-16 animate-fade-in">
+        <div className="text-center mb-16 text-reveal">
           <h2 className="text-4xl md:text-5xl font-bold text-gray-800 mb-6">
             Experience
           </h2>
@@ -65,7 +65,7 @@ const Experience = () => {
             
             <div className="space-y-12">
               {experiences.map((exp, index) => (
-                <div key={index} className="relative animate-fade-in-left" style={{ animationDelay: `${index * 200}ms` }}>
+                <div key={index} className="relative animate-card">
                   {/* Timeline dot */}
                   <div className="absolute left-6 w-4 h-4 bg-white border-4 border-portfolio-primary rounded-full shadow-lg"></div>
                   
