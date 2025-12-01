@@ -2,9 +2,9 @@
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { TextPlugin } from 'gsap/TextPlugin';
+import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
 
-gsap.registerPlugin(ScrollTrigger, TextPlugin);
+gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
 
 export const useGsapAnimations = () => {
   const initialized = useRef(false);
@@ -240,16 +240,22 @@ export const useGsapAnimations = () => {
     gsap.utils.toArray('a[href^="#"]').forEach((anchor: any) => {
       anchor.addEventListener('click', (e: Event) => {
         e.preventDefault();
-        const target = document.querySelector(anchor.getAttribute('href'));
-        if (target) {
+        const href = anchor.getAttribute('href');
+        if (href === '#home') {
           gsap.to(window, {
             duration: 1.5,
-            scrollTo: {
-              y: target,
-              offsetY: 80
-            },
+            scrollTo: { y: 0, offsetY: 0 },
             ease: 'power3.inOut'
           });
+        } else {
+          const target = document.querySelector(href);
+          if (target) {
+            gsap.to(window, {
+              duration: 1.5,
+              scrollTo: { y: target, offsetY: 80 },
+              ease: 'power3.inOut'
+            });
+          }
         }
       });
     });

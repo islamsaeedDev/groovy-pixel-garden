@@ -48,9 +48,9 @@ const Contact = () => {
   ];
 
   return (
-    <section id="contact" className="py-20 bg-gradient-to-br from-portfolio-dark to-portfolio-light text-white">
+    <section id="contact" className="py-20 bg-gradient-to-br from-portfolio-dark to-portfolio-light text-white animate-section">
       <div className="container mx-auto px-6">
-        <div className="text-center mb-16 animate-fade-in">
+        <div className="text-center mb-16 text-reveal">
           <h2 className="text-4xl md:text-5xl font-bold mb-6">
             Get In Touch
           </h2>
@@ -63,7 +63,7 @@ const Contact = () => {
         <div className="max-w-6xl mx-auto">
           <div className="grid md:grid-cols-2 gap-12">
             {/* Contact Information */}
-            <div className="animate-fade-in-left">
+            <div className="animate-card">
               <h3 className="text-2xl font-bold mb-8">Contact Information</h3>
               <div className="space-y-6">
                 {contactInfo.map((info, index) => (
@@ -106,7 +106,7 @@ const Contact = () => {
             </div>
 
             {/* CTA Section */}
-            <div className="animate-fade-in-right">
+            <div className="animate-card">
               <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 hover:bg-white/20 transition-all duration-300">
                 <h3 className="text-2xl font-bold mb-6">Let's Work Together</h3>
                 <p className="text-white/80 leading-relaxed mb-8">
