@@ -16,14 +16,14 @@ const Index = () => {
       <Navbar />
       <FloatingSocials />
       <Hero />
+      <div id="projects">
+        <Projects />
+      </div>
       <div id="about">
         <About />
       </div>
       <div id="skills">
         <Skills />
-      </div>
-      <div id="projects">
-        <Projects />
       </div>
       <div id="experience">
         <Experience />
