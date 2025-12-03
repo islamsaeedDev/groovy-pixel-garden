@@ -48,9 +48,9 @@ const Contact = () => {
   ];
 
   return (
-    <section id="contact" className="py-20 bg-gradient-to-br from-portfolio-dark to-portfolio-light text-white animate-section">
+    <section id="contact" className="py-20 bg-gradient-to-br from-portfolio-dark to-portfolio-light text-white">
       <div className="container mx-auto px-6">
-        <div className="text-center mb-16 text-reveal">
+        <div className="text-center mb-16 animate-fade-in">
           <h2 className="text-4xl md:text-5xl font-bold mb-6">
             Get In Touch
           </h2>
@@ -63,7 +63,7 @@ const Contact = () => {
         <div className="max-w-6xl mx-auto">
           <div className="grid md:grid-cols-2 gap-12">
             {/* Contact Information */}
-            <div className="animate-card">
+            <div className="animate-fade-in">
               <h3 className="text-2xl font-bold mb-8">Contact Information</h3>
               <div className="space-y-6">
                 {contactInfo.map((info, index) => (
@@ -72,8 +72,8 @@ const Contact = () => {
                     href={info.href}
                     className="block group"
                   >
-                    <div className="flex items-center space-x-4 p-4 rounded-xl bg-white/10 backdrop-blur-sm hover:bg-white/20 transition-all duration-300 transform hover:scale-105">
-                      <div className={`w-12 h-12 bg-gradient-to-r ${info.color} rounded-full flex items-center justify-center group-hover:rotate-12 transition-transform duration-300`}>
+                    <div className="flex items-center space-x-4 p-4 rounded-xl bg-white/10 backdrop-blur-sm hover:bg-white/20 transition-all duration-200 hover:scale-105">
+                      <div className={`w-12 h-12 bg-gradient-to-r ${info.color} rounded-full flex items-center justify-center group-hover:rotate-12 transition-transform duration-200`}>
                         <info.icon className="w-6 h-6 text-white" />
                       </div>
                       <div>
@@ -95,7 +95,7 @@ const Contact = () => {
                       href={link.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`w-12 h-12 ${link.color} rounded-full flex items-center justify-center transition-all duration-300 transform hover:scale-110 hover:rotate-12`}
+                      className={`w-12 h-12 ${link.color} rounded-full flex items-center justify-center transition-all duration-200 hover:scale-110 hover:rotate-12`}
                       title={link.label}
                     >
                       <link.icon className="w-6 h-6 text-white" />
@@ -106,8 +106,8 @@ const Contact = () => {
             </div>
 
             {/* CTA Section */}
-            <div className="animate-card">
-              <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 hover:bg-white/20 transition-all duration-300">
+            <div className="animate-fade-in">
+              <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 hover:bg-white/20 transition-all duration-200">
                 <h3 className="text-2xl font-bold mb-6">Let's Work Together</h3>
                 <p className="text-white/80 leading-relaxed mb-8">
                   I'm always interested in new opportunities and exciting projects. 
@@ -133,7 +133,7 @@ const Contact = () => {
                 <div className="mt-8">
                   <a
                     href="mailto:islamsaeed891@gmail.com"
-                    className="inline-flex items-center space-x-2 bg-gradient-to-r from-portfolio-accent to-white text-portfolio-dark px-6 py-3 rounded-full font-medium hover:shadow-lg transition-all duration-300 transform hover:scale-105"
+                    className="inline-flex items-center space-x-2 bg-gradient-to-r from-portfolio-accent to-white text-portfolio-dark px-6 py-3 rounded-full font-medium hover:shadow-lg transition-all duration-200 hover:scale-105"
                   >
                     <Mail className="w-5 h-5" />
                     <span>Send Email</span>

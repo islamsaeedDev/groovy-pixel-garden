@@ -61,14 +61,14 @@ const Projects = () => {
     : projects.filter(project => project.category === activeCategory);
 
   return (
-    <section id="projects" className="py-20 bg-gradient-to-br from-gray-50 to-white dark:from-gray-900 dark:to-gray-800 animate-section">
+    <section id="projects" className="py-20 bg-gradient-to-br from-gray-50 to-white dark:from-gray-900 dark:to-gray-800">
       <div className="container mx-auto px-6">
-        <div className="text-center mb-16 text-reveal">
-          <h2 className="text-4xl md:text-5xl font-bold text-gray-800 mb-6">
+        <div className="text-center mb-16 animate-fade-in">
+          <h2 className="text-4xl md:text-5xl font-bold text-gray-800 dark:text-white mb-6">
             Featured Projects
           </h2>
           <div className="w-24 h-1 bg-gradient-to-r from-portfolio-primary to-portfolio-accent mx-auto rounded-full"></div>
-          <p className="text-xl text-gray-600 mt-6 max-w-2xl mx-auto">
+          <p className="text-xl text-gray-600 dark:text-gray-300 mt-6 max-w-2xl mx-auto">
             Explore some of my recent work and personal projects that showcase my skills in frontend development
           </p>
         </div>
@@ -80,10 +80,10 @@ const Projects = () => {
               <button
                 key={category}
                 onClick={() => setActiveCategory(category)}
-                className={`px-6 py-3 rounded-full font-medium transition-all duration-300 transform hover:scale-105 ${
+                className={`px-6 py-3 rounded-full font-medium transition-all duration-200 hover:scale-105 ${
                   activeCategory === category
                     ? 'bg-gradient-to-r from-portfolio-primary to-portfolio-secondary text-white shadow-lg'
-                    : 'bg-white text-gray-600 hover:bg-gray-100 shadow-md'
+                    : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 shadow-md'
                 }`}
               >
                 {category}
@@ -97,7 +97,7 @@ const Projects = () => {
           {filteredProjects.map((project, index) => (
             <div
               key={index}
-              className="group relative bg-white dark:bg-gray-800 rounded-2xl shadow-lg animate-card"
+              className="group relative bg-white dark:bg-gray-800 rounded-2xl shadow-lg animate-fade-in hover:-translate-y-2 transition-all duration-200"
               onMouseEnter={() => setHoveredProject(index)}
               onMouseLeave={() => setHoveredProject(null)}
             >
@@ -106,17 +106,17 @@ const Projects = () => {
                 <img
                   src={project.image}
                   alt={project.title}
-                  className="w-full h-48 object-cover transition-transform duration-500 group-hover:scale-110"
+                  className="w-full h-48 object-cover transition-transform duration-200 group-hover:scale-110"
                 />
-                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all duration-300"></div>
+                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all duration-200"></div>
                 
                 {/* Overlay Icons */}
-                <div className={`absolute top-4 right-4 flex gap-2 transition-all duration-300 ${
+                <div className={`absolute top-4 right-4 flex gap-2 transition-all duration-200 ${
                   hoveredProject === index ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-2'
                 }`}>
                   <Link
                     to={`/project/${project.id}`}
-                    className="w-10 h-10 bg-white/90 rounded-full flex items-center justify-center hover:bg-white transition-all duration-300 transform hover:scale-110"
+                    className="w-10 h-10 bg-white/90 rounded-full flex items-center justify-center hover:bg-white transition-all duration-200 hover:scale-110"
                   >
                     <Eye className="w-5 h-5 text-gray-700" />
                   </Link>
@@ -124,7 +124,7 @@ const Projects = () => {
                     href={project.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-10 h-10 bg-white/90 rounded-full flex items-center justify-center hover:bg-white transition-all duration-300 transform hover:scale-110"
+                    className="w-10 h-10 bg-white/90 rounded-full flex items-center justify-center hover:bg-white transition-all duration-200 hover:scale-110"
                   >
                     <Github className="w-5 h-5 text-gray-700" />
                   </a>
@@ -132,7 +132,7 @@ const Projects = () => {
                     href={project.demo}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-10 h-10 bg-white/90 rounded-full flex items-center justify-center hover:bg-white transition-all duration-300 transform hover:scale-110"
+                    className="w-10 h-10 bg-white/90 rounded-full flex items-center justify-center hover:bg-white transition-all duration-200 hover:scale-110"
                   >
                     <ExternalLink className="w-5 h-5 text-gray-700" />
                   </a>
@@ -147,17 +147,17 @@ const Projects = () => {
                   </span>
                   <div className="flex items-center gap-1">
                     <Code className="w-4 h-4 text-gray-400" />
-                    <span className="text-sm text-gray-500">{project.technologies.length} techs</span>
+                    <span className="text-sm text-gray-500 dark:text-gray-400">{project.technologies.length} techs</span>
                   </div>
                 </div>
 
                 <Link to={`/project/${project.id}`}>
-                  <h3 className="text-xl font-bold text-gray-800 mb-3 group-hover:text-portfolio-primary transition-colors duration-300 cursor-pointer">
+                  <h3 className="text-xl font-bold text-gray-800 dark:text-white mb-3 group-hover:text-portfolio-primary transition-colors duration-200 cursor-pointer">
                     {project.title}
                   </h3>
                 </Link>
                 
-                <p className="text-gray-600 leading-relaxed mb-4">
+                <p className="text-gray-600 dark:text-gray-300 leading-relaxed mb-4">
                   {project.description}
                 </p>
 
@@ -166,7 +166,7 @@ const Projects = () => {
                   {project.technologies.map((tech, techIndex) => (
                     <span
                       key={techIndex}
-                      className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm font-medium hover:bg-gray-200 transition-colors duration-200"
+                      className="px-3 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full text-sm font-medium hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors duration-200"
                     >
                       {tech}
                     </span>
@@ -176,7 +176,7 @@ const Projects = () => {
                 {/* View Details Button */}
                 <Link
                   to={`/project/${project.id}`}
-                  className="inline-flex items-center gap-2 text-portfolio-primary hover:text-portfolio-secondary transition-colors duration-300 font-medium"
+                  className="inline-flex items-center gap-2 text-portfolio-primary hover:text-portfolio-secondary transition-colors duration-200 font-medium"
                 >
                   <Eye className="w-4 h-4" />
                   View Details
@@ -184,7 +184,7 @@ const Projects = () => {
               </div>
 
               {/* Bottom Border Animation */}
-              <div className={`absolute bottom-0 left-0 h-1 bg-gradient-to-r ${project.color} transition-all duration-500 ${
+              <div className={`absolute bottom-0 left-0 h-1 bg-gradient-to-r ${project.color} transition-all duration-200 ${
                 hoveredProject === index ? 'w-full' : 'w-0'
               }`}></div>
             </div>
@@ -197,7 +197,7 @@ const Projects = () => {
             href="https://github.com/islamsaeed"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center space-x-2 bg-gradient-to-r from-portfolio-primary to-portfolio-secondary text-white px-8 py-3 rounded-full font-medium hover:shadow-lg transition-all duration-300 transform hover:scale-105"
+            className="inline-flex items-center space-x-2 bg-gradient-to-r from-portfolio-primary to-portfolio-secondary text-white px-8 py-3 rounded-full font-medium hover:shadow-lg transition-all duration-200 hover:scale-105"
           >
             <Github className="w-5 h-5" />
             <span>View More Projects</span>

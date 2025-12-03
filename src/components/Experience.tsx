@@ -1,3 +1,4 @@
+
 import { Calendar, MapPin, Briefcase } from 'lucide-react';
 
 const Experience = () => {
@@ -49,10 +50,10 @@ const Experience = () => {
   ];
 
   return (
-    <section id="experience" className="py-20 bg-white dark:bg-gray-900 animate-section">
+    <section id="experience" className="py-20 bg-white dark:bg-gray-900">
       <div className="container mx-auto px-6">
-        <div className="text-center mb-16 text-reveal">
-          <h2 className="text-4xl md:text-5xl font-bold text-gray-800 mb-6">
+        <div className="text-center mb-16 animate-fade-in">
+          <h2 className="text-4xl md:text-5xl font-bold text-gray-800 dark:text-white mb-6">
             Experience
           </h2>
           <div className="w-24 h-1 bg-gradient-to-r from-portfolio-primary to-portfolio-accent mx-auto rounded-full"></div>
@@ -65,12 +66,12 @@ const Experience = () => {
             
             <div className="space-y-12">
               {experiences.map((exp, index) => (
-                <div key={index} className="relative animate-card">
+                <div key={index} className="relative animate-fade-in">
                   {/* Timeline dot */}
                   <div className="absolute left-6 w-4 h-4 bg-white border-4 border-portfolio-primary rounded-full shadow-lg"></div>
                   
                   <div className="ml-20">
-                    <div className={`bg-gradient-to-r ${exp.color} p-6 rounded-2xl text-white shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1`}>
+                    <div className={`bg-gradient-to-r ${exp.color} p-6 rounded-2xl text-white shadow-lg hover:shadow-xl transition-all duration-200 hover:-translate-y-1`}>
                       <div className="mb-4">
                         <h3 className="text-2xl font-bold mb-2">{exp.title}</h3>
                         <div className="flex flex-wrap items-center gap-4 text-white/90">
