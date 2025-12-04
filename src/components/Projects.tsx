@@ -1,59 +1,57 @@
-
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Github, ExternalLink, Code, Eye } from 'lucide-react';
+import { Github, ExternalLink, Eye } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+
+const projects = [
+  {
+    id: "ecommerce-dashboard",
+    title: "E-Commerce Dashboard",
+    description: "A comprehensive admin dashboard for managing online store operations with real-time analytics.",
+    technologies: ["React", "TypeScript", "Redux", "Chart.js"],
+    image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=500&h=300&fit=crop",
+    github: "https://github.com/islamsaeed",
+    demo: "https://demo-ecommerce.com",
+    category: "Web App",
+  },
+  {
+    id: "task-management",
+    title: "Task Management System",
+    description: "Collaborative project management tool with drag-and-drop and progress tracking.",
+    technologies: ["React", "Node.js", "MongoDB", "Socket.io"],
+    image: "https://images.unsplash.com/photo-1611224923853-80b023f02d71?w=500&h=300&fit=crop",
+    github: "https://github.com/islamsaeed",
+    demo: "https://demo-taskmanager.com",
+    category: "Web App",
+  },
+  {
+    id: "weather-app",
+    title: "Weather Forecast App",
+    description: "Modern weather application with location-based forecasts and interactive maps.",
+    technologies: ["React", "API Integration", "CSS3", "Geolocation"],
+    image: "https://images.unsplash.com/photo-1504608524841-42fe6f032b4b?w=500&h=300&fit=crop",
+    github: "https://github.com/islamsaeed",
+    demo: "https://demo-weather.com",
+    category: "Mobile App",
+  },
+  {
+    id: "restaurant-website",
+    title: "Restaurant Website",
+    description: "Responsive restaurant website with online reservation and menu showcase.",
+    technologies: ["React", "Bootstrap", "PHP", "MySQL"],
+    image: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=500&h=300&fit=crop",
+    github: "https://github.com/islamsaeed",
+    demo: "https://demo-restaurant.com",
+    category: "Website",
+  }
+];
+
+const categories = ["All", "Web App", "Mobile App", "Website"];
 
 const Projects = () => {
   const [hoveredProject, setHoveredProject] = useState<number | null>(null);
-
-  const projects = [
-    {
-      id: "ecommerce-dashboard",
-      title: "E-Commerce Dashboard",
-      description: "A comprehensive admin dashboard for managing online store operations with real-time analytics and inventory management.",
-      technologies: ["React", "TypeScript", "Redux", "Chart.js"],
-      image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=500&h=300&fit=crop",
-      github: "https://github.com/islamsaeed",
-      demo: "https://demo-ecommerce.com",
-      category: "Web App",
-      color: "from-blue-500 to-purple-600"
-    },
-    {
-      id: "task-management",
-      title: "Task Management System",
-      description: "Collaborative project management tool with drag-and-drop functionality, team collaboration features, and progress tracking.",
-      technologies: ["React", "Node.js", "MongoDB", "Socket.io"],
-      image: "https://images.unsplash.com/photo-1611224923853-80b023f02d71?w=500&h=300&fit=crop",
-      github: "https://github.com/islamsaeed",
-      demo: "https://demo-taskmanager.com",
-      category: "Web App",
-      color: "from-green-500 to-teal-600"
-    },
-    {
-      id: "weather-app",
-      title: "Weather Forecast App",
-      description: "Modern weather application with location-based forecasts, interactive maps, and detailed weather analytics.",
-      technologies: ["React", "API Integration", "CSS3", "Geolocation"],
-      image: "https://images.unsplash.com/photo-1504608524841-42fe6f032b4b?w=500&h=300&fit=crop",
-      github: "https://github.com/islamsaeed",
-      demo: "https://demo-weather.com",
-      category: "Mobile App",
-      color: "from-orange-500 to-red-600"
-    },
-    {
-      id: "restaurant-website",
-      title: "Restaurant Website",
-      description: "Responsive restaurant website with online reservation system, menu showcase, and customer review management.",
-      technologies: ["React", "Bootstrap", "PHP", "MySQL"],
-      image: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=500&h=300&fit=crop",
-      github: "https://github.com/islamsaeed",
-      demo: "https://demo-restaurant.com",
-      category: "Website",
-      color: "from-purple-500 to-pink-600"
-    }
-  ];
-
-  const categories = ["All", "Web App", "Mobile App", "Website"];
   const [activeCategory, setActiveCategory] = useState("All");
 
   const filteredProjects = activeCategory === "All" 
@@ -61,147 +59,128 @@ const Projects = () => {
     : projects.filter(project => project.category === activeCategory);
 
   return (
-    <section id="projects" className="py-20 bg-gradient-to-br from-gray-50 to-white dark:from-gray-900 dark:to-gray-800">
+    <section id="projects" className="py-20 section-gradient-light">
       <div className="container mx-auto px-6">
-        <div className="text-center mb-16 animate-fade-in">
-          <h2 className="text-4xl md:text-5xl font-bold text-gray-800 dark:text-white mb-6">
+        <div className="text-center mb-12 animate-fade-in">
+          <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
             Featured Projects
           </h2>
-          <div className="w-24 h-1 bg-gradient-to-r from-portfolio-primary to-portfolio-accent mx-auto rounded-full"></div>
-          <p className="text-xl text-gray-600 dark:text-gray-300 mt-6 max-w-2xl mx-auto">
-            Explore some of my recent work and personal projects that showcase my skills in frontend development
+          <div className="w-24 h-1 bg-gradient-to-r from-primary to-accent mx-auto rounded-full" />
+          <p className="text-lg text-muted-foreground mt-6 max-w-2xl mx-auto">
+            Explore some of my recent work showcasing frontend development skills
           </p>
         </div>
 
         {/* Category Filter */}
-        <div className="flex justify-center mb-12">
-          <div className="flex flex-wrap gap-4">
+        <div className="flex justify-center mb-10 animate-fade-in">
+          <div className="flex flex-wrap gap-3">
             {categories.map((category) => (
-              <button
+              <Button
                 key={category}
                 onClick={() => setActiveCategory(category)}
-                className={`px-6 py-3 rounded-full font-medium transition-all duration-200 hover:scale-105 ${
-                  activeCategory === category
-                    ? 'bg-gradient-to-r from-portfolio-primary to-portfolio-secondary text-white shadow-lg'
-                    : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 shadow-md'
-                }`}
+                variant={activeCategory === category ? "default" : "outline"}
+                className="rounded-full"
               >
                 {category}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
 
         {/* Projects Grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-7xl mx-auto">
           {filteredProjects.map((project, index) => (
-            <div
-              key={index}
-              className="group relative bg-white dark:bg-gray-800 rounded-2xl shadow-lg animate-fade-in hover:-translate-y-2 transition-all duration-200"
+            <Card
+              key={project.id}
+              className="group overflow-hidden bg-card animate-fade-in hover:shadow-lg transition-all duration-200 hover:-translate-y-1"
               onMouseEnter={() => setHoveredProject(index)}
               onMouseLeave={() => setHoveredProject(null)}
             >
               {/* Project Image */}
-              <div className="relative overflow-hidden rounded-t-2xl">
+              <div className="relative overflow-hidden">
                 <img
                   src={project.image}
                   alt={project.title}
-                  className="w-full h-48 object-cover transition-transform duration-200 group-hover:scale-110"
+                  className="w-full h-48 object-cover transition-transform duration-200 group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all duration-200"></div>
                 
                 {/* Overlay Icons */}
-                <div className={`absolute top-4 right-4 flex gap-2 transition-all duration-200 ${
+                <div className={`absolute top-3 right-3 flex gap-2 transition-all duration-200 ${
                   hoveredProject === index ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-2'
                 }`}>
                   <Link
                     to={`/project/${project.id}`}
-                    className="w-10 h-10 bg-white/90 rounded-full flex items-center justify-center hover:bg-white transition-all duration-200 hover:scale-110"
+                    className="w-9 h-9 bg-background/90 rounded-full flex items-center justify-center hover:bg-background transition-colors"
                   >
-                    <Eye className="w-5 h-5 text-gray-700" />
+                    <Eye className="w-4 h-4 text-foreground" />
                   </Link>
                   <a
                     href={project.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-10 h-10 bg-white/90 rounded-full flex items-center justify-center hover:bg-white transition-all duration-200 hover:scale-110"
+                    className="w-9 h-9 bg-background/90 rounded-full flex items-center justify-center hover:bg-background transition-colors"
                   >
-                    <Github className="w-5 h-5 text-gray-700" />
+                    <Github className="w-4 h-4 text-foreground" />
                   </a>
                   <a
                     href={project.demo}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-10 h-10 bg-white/90 rounded-full flex items-center justify-center hover:bg-white transition-all duration-200 hover:scale-110"
+                    className="w-9 h-9 bg-background/90 rounded-full flex items-center justify-center hover:bg-background transition-colors"
                   >
-                    <ExternalLink className="w-5 h-5 text-gray-700" />
+                    <ExternalLink className="w-4 h-4 text-foreground" />
                   </a>
                 </div>
               </div>
 
               {/* Project Content */}
-              <div className="p-6">
+              <CardContent className="p-5">
                 <div className="flex items-center justify-between mb-3">
-                  <span className={`px-3 py-1 rounded-full text-xs font-medium text-white bg-gradient-to-r ${project.color}`}>
+                  <Badge variant="secondary" className="bg-primary/10 text-primary">
                     {project.category}
-                  </span>
-                  <div className="flex items-center gap-1">
-                    <Code className="w-4 h-4 text-gray-400" />
-                    <span className="text-sm text-gray-500 dark:text-gray-400">{project.technologies.length} techs</span>
-                  </div>
+                  </Badge>
                 </div>
 
                 <Link to={`/project/${project.id}`}>
-                  <h3 className="text-xl font-bold text-gray-800 dark:text-white mb-3 group-hover:text-portfolio-primary transition-colors duration-200 cursor-pointer">
+                  <h3 className="text-lg font-bold text-foreground mb-2 group-hover:text-primary transition-colors">
                     {project.title}
                   </h3>
                 </Link>
                 
-                <p className="text-gray-600 dark:text-gray-300 leading-relaxed mb-4">
+                <p className="text-muted-foreground text-sm mb-4 line-clamp-2">
                   {project.description}
                 </p>
 
                 {/* Technologies */}
-                <div className="flex flex-wrap gap-2 mb-4">
-                  {project.technologies.map((tech, techIndex) => (
-                    <span
-                      key={techIndex}
-                      className="px-3 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full text-sm font-medium hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors duration-200"
-                    >
+                <div className="flex flex-wrap gap-1.5 mb-4">
+                  {project.technologies.map((tech) => (
+                    <Badge key={tech} variant="outline" className="text-xs">
                       {tech}
-                    </span>
+                    </Badge>
                   ))}
                 </div>
 
-                {/* View Details Button */}
+                {/* View Details */}
                 <Link
                   to={`/project/${project.id}`}
-                  className="inline-flex items-center gap-2 text-portfolio-primary hover:text-portfolio-secondary transition-colors duration-200 font-medium"
+                  className="inline-flex items-center gap-1.5 text-primary hover:text-primary/80 transition-colors text-sm font-medium"
                 >
                   <Eye className="w-4 h-4" />
                   View Details
                 </Link>
-              </div>
-
-              {/* Bottom Border Animation */}
-              <div className={`absolute bottom-0 left-0 h-1 bg-gradient-to-r ${project.color} transition-all duration-200 ${
-                hoveredProject === index ? 'w-full' : 'w-0'
-              }`}></div>
-            </div>
+              </CardContent>
+            </Card>
           ))}
         </div>
 
-        {/* View More Button */}
-        <div className="text-center mt-12">
-          <a
-            href="https://github.com/islamsaeed"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center space-x-2 bg-gradient-to-r from-portfolio-primary to-portfolio-secondary text-white px-8 py-3 rounded-full font-medium hover:shadow-lg transition-all duration-200 hover:scale-105"
-          >
-            <Github className="w-5 h-5" />
-            <span>View More Projects</span>
-          </a>
+        {/* View More */}
+        <div className="text-center mt-10 animate-fade-in">
+          <Button asChild className="rounded-full px-8">
+            <a href="https://github.com/islamsaeed" target="_blank" rel="noopener noreferrer">
+              <Github className="w-4 h-4 mr-2" />
+              View More Projects
+            </a>
+          </Button>
         </div>
       </div>
     </section>

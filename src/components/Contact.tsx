@@ -1,147 +1,99 @@
-
 import { Mail, Phone, MapPin, Linkedin, Github, ExternalLink } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+
+const contactInfo = [
+  { icon: Mail, label: "Email", value: "islamsaeed891@gmail.com", href: "mailto:islamsaeed891@gmail.com" },
+  { icon: Phone, label: "Phone", value: "(+2) 01022660017", href: "tel:+201022660017" },
+  { icon: MapPin, label: "Location", value: "Cairo, Egypt", href: "#" },
+];
+
+const socialLinks = [
+  { icon: Linkedin, label: "LinkedIn", href: "https://www.linkedin.com/in/islam-saeed2/" },
+  { icon: Github, label: "GitHub", href: "https://github.com/islamsaeed" },
+  { icon: ExternalLink, label: "Portfolio", href: "https://islamsaeed.cv.notify.app" },
+];
 
 const Contact = () => {
-  const contactInfo = [
-    {
-      icon: Mail,
-      label: "Email",
-      value: "islamsaeed891@gmail.com",
-      href: "mailto:islamsaeed891@gmail.com",
-      color: "from-red-400 to-pink-500"
-    },
-    {
-      icon: Phone,
-      label: "Phone",
-      value: "(+2) 01022660017",
-      href: "tel:+201022660017",
-      color: "from-green-400 to-emerald-500"
-    },
-    {
-      icon: MapPin,
-      label: "Location",
-      value: "Cairo, Egypt",
-      href: "#",
-      color: "from-blue-400 to-cyan-500"
-    }
-  ];
-
-  const socialLinks = [
-    {
-      icon: Linkedin,
-      label: "LinkedIn",
-      href: "https://www.linkedin.com/in/islam-saeed2/",
-      color: "bg-blue-600 hover:bg-blue-700"
-    },
-    {
-      icon: Github,
-      label: "GitHub",
-      href: "https://github.com/islamsaeed",
-      color: "bg-gray-800 hover:bg-gray-900"
-    },
-    {
-      icon: ExternalLink,
-      label: "Portfolio",
-      href: "https://islamsaeed.cv.notify.app",
-      color: "bg-purple-600 hover:bg-purple-700"
-    }
-  ];
-
   return (
-    <section id="contact" className="py-20 bg-gradient-to-br from-portfolio-dark to-portfolio-light text-white">
+    <section id="contact" className="py-20 section-gradient-dark text-primary-foreground">
       <div className="container mx-auto px-6">
-        <div className="text-center mb-16 animate-fade-in">
-          <h2 className="text-4xl md:text-5xl font-bold mb-6">
+        <div className="text-center mb-12 animate-fade-in">
+          <h2 className="text-4xl md:text-5xl font-bold mb-4">
             Get In Touch
           </h2>
-          <div className="w-24 h-1 bg-gradient-to-r from-portfolio-accent to-white mx-auto rounded-full"></div>
-          <p className="text-xl text-white/80 mt-6 max-w-2xl mx-auto">
+          <div className="w-24 h-1 bg-gradient-to-r from-portfolio-accent to-primary-foreground mx-auto rounded-full" />
+          <p className="text-xl text-primary-foreground/80 mt-6 max-w-2xl mx-auto">
             Ready to bring your ideas to life? Let's collaborate and create something amazing together.
           </p>
         </div>
 
-        <div className="max-w-6xl mx-auto">
-          <div className="grid md:grid-cols-2 gap-12">
-            {/* Contact Information */}
-            <div className="animate-fade-in">
-              <h3 className="text-2xl font-bold mb-8">Contact Information</h3>
-              <div className="space-y-6">
-                {contactInfo.map((info, index) => (
+        <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-8">
+          {/* Contact Information */}
+          <div className="animate-fade-in space-y-6">
+            <h3 className="text-2xl font-bold mb-6">Contact Information</h3>
+            
+            {contactInfo.map((info, index) => (
+              <a key={index} href={info.href} className="block group">
+                <Card className="bg-primary-foreground/10 border-0 backdrop-blur-sm hover:bg-primary-foreground/20 transition-all duration-200 hover:scale-[1.02]">
+                  <CardContent className="p-4 flex items-center gap-4">
+                    <div className="w-12 h-12 bg-gradient-to-r from-primary to-accent rounded-full flex items-center justify-center group-hover:rotate-6 transition-transform duration-200">
+                      <info.icon className="w-5 h-5 text-primary-foreground" />
+                    </div>
+                    <div>
+                      <p className="text-primary-foreground/70 text-sm">{info.label}</p>
+                      <p className="text-primary-foreground font-medium">{info.value}</p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </a>
+            ))}
+
+            {/* Social Links */}
+            <div className="pt-6">
+              <h4 className="text-xl font-bold mb-4">Connect With Me</h4>
+              <div className="flex gap-3">
+                {socialLinks.map((link, index) => (
                   <a
                     key={index}
-                    href={info.href}
-                    className="block group"
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-12 h-12 bg-primary-foreground/20 hover:bg-primary rounded-full flex items-center justify-center transition-all duration-200 hover:scale-110"
+                    title={link.label}
                   >
-                    <div className="flex items-center space-x-4 p-4 rounded-xl bg-white/10 backdrop-blur-sm hover:bg-white/20 transition-all duration-200 hover:scale-105">
-                      <div className={`w-12 h-12 bg-gradient-to-r ${info.color} rounded-full flex items-center justify-center group-hover:rotate-12 transition-transform duration-200`}>
-                        <info.icon className="w-6 h-6 text-white" />
-                      </div>
-                      <div>
-                        <p className="text-white/70 text-sm">{info.label}</p>
-                        <p className="text-white font-medium">{info.value}</p>
-                      </div>
-                    </div>
+                    <link.icon className="w-5 h-5 text-primary-foreground" />
                   </a>
                 ))}
               </div>
-
-              {/* Social Links */}
-              <div className="mt-12">
-                <h4 className="text-xl font-bold mb-6">Connect With Me</h4>
-                <div className="flex space-x-4">
-                  {socialLinks.map((link, index) => (
-                    <a
-                      key={index}
-                      href={link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={`w-12 h-12 ${link.color} rounded-full flex items-center justify-center transition-all duration-200 hover:scale-110 hover:rotate-12`}
-                      title={link.label}
-                    >
-                      <link.icon className="w-6 h-6 text-white" />
-                    </a>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* CTA Section */}
-            <div className="animate-fade-in">
-              <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 hover:bg-white/20 transition-all duration-200">
-                <h3 className="text-2xl font-bold mb-6">Let's Work Together</h3>
-                <p className="text-white/80 leading-relaxed mb-8">
-                  I'm always interested in new opportunities and exciting projects. 
-                  Whether you have a question about my experience, want to discuss a potential 
-                  collaboration, or just want to say hello, feel free to reach out!
-                </p>
-                
-                <div className="space-y-4">
-                  <div className="flex items-center space-x-3">
-                    <div className="w-2 h-2 bg-portfolio-accent rounded-full"></div>
-                    <span className="text-white/90">Available for freelance work</span>
-                  </div>
-                  <div className="flex items-center space-x-3">
-                    <div className="w-2 h-2 bg-portfolio-accent rounded-full"></div>
-                    <span className="text-white/90">Open to full-time opportunities</span>
-                  </div>
-                  <div className="flex items-center space-x-3">
-                    <div className="w-2 h-2 bg-portfolio-accent rounded-full"></div>
-                    <span className="text-white/90">Quick response time</span>
-                  </div>
-                </div>
-
-                <div className="mt-8">
-                  <a
-                    href="mailto:islamsaeed891@gmail.com"
-                    className="inline-flex items-center space-x-2 bg-gradient-to-r from-portfolio-accent to-white text-portfolio-dark px-6 py-3 rounded-full font-medium hover:shadow-lg transition-all duration-200 hover:scale-105"
-                  >
-                    <Mail className="w-5 h-5" />
-                    <span>Send Email</span>
-                  </a>
-                </div>
-              </div>
             </div>
           </div>
+
+          {/* CTA Section */}
+          <Card className="bg-primary-foreground/10 border-0 backdrop-blur-sm animate-fade-in">
+            <CardContent className="p-8">
+              <h3 className="text-2xl font-bold mb-4">Let's Work Together</h3>
+              <p className="text-primary-foreground/80 leading-relaxed mb-6">
+                I'm always interested in new opportunities and exciting projects. Whether you have a question, want to discuss a collaboration, or just want to say hello, feel free to reach out!
+              </p>
+              
+              <ul className="space-y-3 mb-8">
+                {['Available for freelance work', 'Open to full-time opportunities', 'Quick response time'].map((item) => (
+                  <li key={item} className="flex items-center gap-3">
+                    <div className="w-2 h-2 bg-portfolio-accent rounded-full" />
+                    <span className="text-primary-foreground/90">{item}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <Button asChild className="bg-gradient-to-r from-portfolio-accent to-primary-foreground text-portfolio-dark hover:opacity-90 rounded-full px-6">
+                <a href="mailto:islamsaeed891@gmail.com">
+                  <Mail className="w-4 h-4 mr-2" />
+                  Send Email
+                </a>
+              </Button>
+            </CardContent>
+          </Card>
         </div>
       </div>
     </section>
