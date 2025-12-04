@@ -1,16 +1,16 @@
 import { Card, CardContent } from '@/components/ui/card';
-import { Progress } from '@/components/ui/progress';
+import { Code, FileCode, Braces, FileType, Layers, Grid3X3, Palette, GitBranch } from 'lucide-react';
 
 const Skills = () => {
   const skills = [
-    { name: 'HTML/CSS', level: 90 },
-    { name: 'JavaScript/ES6', level: 85 },
-    { name: 'React', level: 90 },
-    { name: 'TypeScript', level: 80 },
-    { name: 'Redux', level: 75 },
-    { name: 'Bootstrap', level: 85 },
-    { name: 'MUI', level: 80 },
-    { name: 'Git', level: 85 },
+    { name: 'HTML/CSS', icon: FileCode },
+    { name: 'JavaScript/ES6', icon: Braces },
+    { name: 'React', icon: Code },
+    { name: 'TypeScript', icon: FileType },
+    { name: 'Redux', icon: Layers },
+    { name: 'Bootstrap', icon: Grid3X3 },
+    { name: 'MUI', icon: Palette },
+    { name: 'Git', icon: GitBranch },
   ];
 
   const tools = [
@@ -21,7 +21,7 @@ const Skills = () => {
   return (
     <section id="skills" className="py-20 section-gradient-light">
       <div className="container mx-auto px-6">
-        <div className="text-center mb-12 animate-fade-in">
+        <div className="text-center mb-12">
           <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
             Core Proficiencies
           </h2>
@@ -30,23 +30,30 @@ const Skills = () => {
 
         <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-12">
           {/* Technical Skills */}
-          <div className="animate-fade-in">
+          <div>
             <h3 className="text-2xl font-bold text-foreground mb-6">Technical Skills</h3>
-            <div className="space-y-5">
-              {skills.map((skill) => (
-                <div key={skill.name}>
-                  <div className="flex justify-between items-center mb-2">
-                    <span className="text-foreground font-medium">{skill.name}</span>
-                    <span className="text-muted-foreground text-sm">{skill.level}%</span>
-                  </div>
-                  <Progress value={skill.level} className="h-2" />
-                </div>
-              ))}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              {skills.map((skill) => {
+                const IconComponent = skill.icon;
+                return (
+                  <Card
+                    key={skill.name}
+                    className="bg-card hover:shadow-md transition-all duration-200 hover:-translate-y-1 border-border/50"
+                  >
+                    <CardContent className="p-4 flex flex-col items-center gap-3 text-center">
+                      <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center">
+                        <IconComponent className="w-6 h-6 text-primary" />
+                      </div>
+                      <span className="text-foreground font-medium text-sm">{skill.name}</span>
+                    </CardContent>
+                  </Card>
+                );
+              })}
             </div>
           </div>
 
           {/* Tools & Technologies */}
-          <div className="animate-fade-in">
+          <div>
             <h3 className="text-2xl font-bold text-foreground mb-6">Tools & Expertise</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {tools.map((tool) => (
