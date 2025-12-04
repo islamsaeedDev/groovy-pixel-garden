@@ -7,6 +7,15 @@ import { supabase } from '@/integrations/supabase/client';
 import { useNavigate } from 'react-router-dom';
 import type { Session } from '@supabase/supabase-js';
 
+const navItems = [
+  { id: 'home', label: 'Home' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'about', label: 'About' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'contact', label: 'Contact' },
+];
+
 const Navbar = () => {
   const [activeSection, setActiveSection] = useState('home');
   const [isScrolled, setIsScrolled] = useState(false);
@@ -14,23 +23,12 @@ const Navbar = () => {
   const [session, setSession] = useState<Session | null>(null);
   const navigate = useNavigate();
 
-  const navItems = [
-    { id: 'home', label: 'Home', href: '#home' },
-    { id: 'projects', label: 'Projects', href: '#projects' },
-    { id: 'about', label: 'About', href: '#about' },
-    { id: 'skills', label: 'Skills', href: '#skills' },
-    { id: 'experience', label: 'Experience', href: '#experience' },
-    { id: 'contact', label: 'Contact', href: '#contact' },
-  ];
-
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 50);
       
-      // Update active section based on scroll position
-      const sections = navItems.map(item => item.id);
-      const currentSection = sections.find(section => {
-        const element = document.getElementById(section);
+      const currentSection = navItems.find(item => {
+        const element = document.getElementById(item.id);
         if (element) {
           const rect = element.getBoundingClientRect();
           return rect.top <= 100 && rect.bottom >= 100;
@@ -38,9 +36,7 @@ const Navbar = () => {
         return false;
       });
       
-      if (currentSection) {
-        setActiveSection(currentSection);
-      }
+      if (currentSection) setActiveSection(currentSection.id);
     };
 
     window.addEventListener('scroll', handleScroll);
@@ -48,16 +44,8 @@ const Navbar = () => {
   }, []);
 
   useEffect(() => {
-    // Check for existing session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-    });
-
-    // Listen for auth changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      setSession(session);
-    });
-
+    supabase.auth.getSession().then(({ data: { session } }) => setSession(session));
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_, session) => setSession(session));
     return () => subscription.unsubscribe();
   }, []);
 
@@ -77,7 +65,7 @@ const Navbar = () => {
 
   return (
     <nav className={cn(
-      'fixed top-0 left-0 right-0 w-full z-50 transition-all duration-300 border-b',
+      'fixed top-0 left-0 right-0 w-full z-50 transition-all duration-200 border-b',
       isScrolled 
         ? 'bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-border shadow-sm' 
         : 'bg-transparent border-transparent'
@@ -85,51 +73,42 @@ const Navbar = () => {
       <div className="container mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <div className="flex-shrink-0">
-            <a 
-              href="#home" 
-              onClick={(e) => { e.preventDefault(); scrollToSection('home'); }}
-              className={cn(
-                'text-xl sm:text-2xl font-bold transition-colors',
-                isScrolled 
-                  ? 'text-foreground hover:text-primary' 
-                  : 'text-white hover:text-white/80'
-              )}
-            >
-              Portfolio
-            </a>
-          </div>
+          <button 
+            onClick={() => scrollToSection('home')}
+            className={cn(
+              'text-xl sm:text-2xl font-bold transition-colors',
+              isScrolled ? 'text-foreground hover:text-primary' : 'text-primary-foreground hover:text-primary-foreground/80'
+            )}
+          >
+            Portfolio
+          </button>
 
           {/* Desktop Navigation */}
-          <div className="hidden lg:flex items-center space-x-8">
+          <div className="hidden lg:flex items-center gap-6">
             {navItems.map((item) => (
-              <a
+              <button
                 key={item.id}
-                href={item.href}
-                onClick={(e) => { e.preventDefault(); scrollToSection(item.id); }}
+                onClick={() => scrollToSection(item.id)}
                 className={cn(
-                  'relative px-3 py-2 text-sm font-medium transition-colors duration-300',
+                  'relative px-2 py-1 text-sm font-medium transition-colors duration-200',
                   activeSection === item.id
-                    ? (isScrolled ? 'text-primary font-semibold' : 'text-white font-semibold')
-                    : (isScrolled 
-                        ? 'text-muted-foreground hover:text-primary' 
-                        : 'text-white/90 hover:text-white'
-                      )
+                    ? (isScrolled ? 'text-primary' : 'text-primary-foreground font-semibold')
+                    : (isScrolled ? 'text-muted-foreground hover:text-primary' : 'text-primary-foreground/80 hover:text-primary-foreground')
                 )}
               >
                 {item.label}
                 {activeSection === item.id && (
                   <span className={cn(
-                    'absolute bottom-0 left-0 w-full h-0.5 transform origin-left',
-                    isScrolled ? 'bg-primary' : 'bg-white'
-                  )}></span>
+                    'absolute bottom-0 left-0 w-full h-0.5',
+                    isScrolled ? 'bg-primary' : 'bg-primary-foreground'
+                  )} />
                 )}
-              </a>
+              </button>
             ))}
           </div>
 
-          {/* Right side buttons - Desktop */}
-          <div className="hidden lg:flex items-center space-x-4">
+          {/* Right side buttons */}
+          <div className="hidden lg:flex items-center gap-3">
             {session && (
               <Button 
                 onClick={() => navigate('/admin')}
@@ -137,11 +116,11 @@ const Navbar = () => {
                 size="sm"
                 className={cn(
                   isScrolled 
-                    ? "border-input text-foreground hover:bg-accent hover:text-accent-foreground" 
-                    : "bg-white/10 border-white/20 text-white hover:bg-white/20"
+                    ? "" 
+                    : "bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground hover:bg-primary-foreground/20"
                 )}
               >
-                <Shield className="w-4 h-4 mr-2" />
+                <Shield className="w-4 h-4 mr-1" />
                 Admin
               </Button>
             )}
@@ -151,16 +130,12 @@ const Navbar = () => {
               size="sm"
               className={cn(
                 isScrolled 
-                  ? "border-input text-foreground hover:bg-accent hover:text-accent-foreground" 
-                  : "bg-white/10 border-white/20 text-white hover:bg-white/20"
+                  ? "" 
+                  : "bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground hover:bg-primary-foreground/20"
               )}
             >
-              <a 
-                href="/cv.pdf" 
-                download="Islam_Saeed_Said_CV.pdf"
-                className="flex items-center gap-2"
-              >
-                <Download className="w-4 h-4" />
+              <a href="/cv.pdf" download="Islam_Saeed_Said_CV.pdf">
+                <Download className="w-4 h-4 mr-1" />
                 CV
               </a>
             </Button>
@@ -168,15 +143,13 @@ const Navbar = () => {
           </div>
 
           {/* Mobile menu button */}
-          <div className="lg:hidden flex items-center space-x-2">
+          <div className="lg:hidden flex items-center gap-2">
             <ThemeToggle />
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               className={cn(
                 'p-2 transition-colors',
-                isScrolled 
-                  ? 'text-muted-foreground hover:text-primary' 
-                  : 'text-white hover:text-white/80'
+                isScrolled ? 'text-muted-foreground hover:text-primary' : 'text-primary-foreground hover:text-primary-foreground/80'
               )}
               aria-label="Toggle mobile menu"
             >
@@ -186,51 +159,35 @@ const Navbar = () => {
         </div>
 
         {/* Mobile Navigation */}
-        <div className={`lg:hidden transition-all duration-300 ease-in-out ${
-          isMobileMenuOpen 
-            ? 'max-h-screen opacity-100 visible' 
-            : 'max-h-0 opacity-0 invisible overflow-hidden'
-        }`}>
-          <div className="py-4 space-y-2 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 rounded-lg mt-2 mx-2 shadow-lg border">
+        <div className={cn(
+          'lg:hidden transition-all duration-200 overflow-hidden',
+          isMobileMenuOpen ? 'max-h-screen opacity-100' : 'max-h-0 opacity-0'
+        )}>
+          <div className="py-4 space-y-1 bg-background/95 backdrop-blur rounded-lg mt-2 mx-2 shadow-lg border">
             {navItems.map((item) => (
-              <a
+              <button
                 key={item.id}
-                href={item.href}
-                onClick={(e) => { e.preventDefault(); scrollToSection(item.id); }}
+                onClick={() => scrollToSection(item.id)}
                 className={cn(
-                  'block px-4 py-3 text-base font-medium transition-colors duration-300 rounded-md mx-2',
+                  'block w-full text-left px-4 py-3 text-base font-medium transition-colors rounded-md mx-2',
                   activeSection === item.id
                     ? 'text-primary bg-primary/10'
                     : 'text-foreground hover:text-primary hover:bg-accent'
                 )}
               >
                 {item.label}
-              </a>
+              </button>
             ))}
-            <div className="pt-4 px-2 border-t border-border space-y-2">
+            <div className="pt-4 px-4 border-t border-border space-y-2">
               {session && (
-                <Button 
-                  onClick={() => navigate('/admin')}
-                  variant="outline" 
-                  size="sm"
-                  className="w-full"
-                >
+                <Button onClick={() => navigate('/admin')} variant="outline" size="sm" className="w-full">
                   <Shield className="w-4 h-4 mr-2" />
                   Admin Dashboard
                 </Button>
               )}
-              <Button 
-                asChild
-                variant="outline" 
-                size="sm"
-                className="w-full"
-              >
-                <a 
-                  href="/cv.pdf" 
-                  download="Islam_Saeed_Said_CV.pdf"
-                  className="flex items-center justify-center gap-2"
-                >
-                  <Download className="w-4 h-4" />
+              <Button asChild variant="outline" size="sm" className="w-full">
+                <a href="/cv.pdf" download="Islam_Saeed_Said_CV.pdf">
+                  <Download className="w-4 h-4 mr-2" />
                   Download CV
                 </a>
               </Button>

@@ -1,54 +1,55 @@
+import { Card, CardContent } from '@/components/ui/card';
 
 const About = () => {
+  const highlights = [
+    { title: "Experience", value: "4-5 years in IT" },
+    { title: "Location", value: "Cairo, Egypt" },
+    { title: "Email", value: "islamsaeed891@gmail.com" },
+    { title: "Phone", value: "(+2) 01022660017" },
+  ];
+
   return (
-    <section className="py-20 bg-white dark:bg-gray-900">
+    <section id="about" className="py-20 bg-background">
       <div className="container mx-auto px-6">
         <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-16 animate-fade-in">
-            <h2 className="text-4xl md:text-5xl font-bold text-gray-800 dark:text-white mb-6">
+          <div className="text-center mb-12 animate-fade-in">
+            <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
               About Me
             </h2>
-            <div className="w-24 h-1 bg-gradient-to-r from-portfolio-primary to-portfolio-accent mx-auto rounded-full"></div>
+            <div className="w-24 h-1 bg-gradient-to-r from-primary to-accent mx-auto rounded-full" />
           </div>
           
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            <div className="animate-fade-in">
-              <div className="bg-gradient-to-br from-portfolio-primary to-portfolio-secondary p-8 rounded-2xl text-white">
+          <div className="grid md:grid-cols-2 gap-8 items-start">
+            <Card className="bg-gradient-to-br from-primary to-accent border-0 text-primary-foreground animate-fade-in">
+              <CardContent className="p-8">
                 <h3 className="text-2xl font-bold mb-4">Frontend Developer</h3>
-                <p className="text-lg leading-relaxed mb-6">
-                  I am an ambitious person looking for challenges in a creative environment to learn new things and to 
-                  upgrade my skills. I can work in large teams and do my best in addition to I can work under pressure.
+                <p className="text-lg leading-relaxed mb-6 text-primary-foreground/90">
+                  I am an ambitious person looking for challenges in a creative environment to learn new things and upgrade my skills. I can work in large teams and do my best under pressure.
                 </p>
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center">
-                    <span className="text-2xl">🎯</span>
+                  <div className="w-12 h-12 bg-primary-foreground/20 rounded-full flex items-center justify-center text-2xl">
+                    🎯
                   </div>
                   <div>
                     <p className="font-semibold">Goal-Oriented</p>
-                    <p className="text-sm text-white/80">Work creatively with demonstrated history</p>
+                    <p className="text-sm text-primary-foreground/80">Work creatively with demonstrated history</p>
                   </div>
                 </div>
-              </div>
-            </div>
+              </CardContent>
+            </Card>
             
-            <div>
-              <div className="space-y-6">
-                <div className="animate-fade-in bg-gray-50 dark:bg-gray-800 p-6 rounded-xl hover:shadow-lg transition-all duration-200 hover:-translate-y-1">
-                  <h4 className="text-xl font-bold text-gray-800 dark:text-white mb-2">Experience</h4>
-                  <p className="text-gray-600 dark:text-gray-300">4-5 years in information technology and services industry</p>
-                </div>
-                
-                <div className="animate-fade-in bg-gray-50 dark:bg-gray-800 p-6 rounded-xl hover:shadow-lg transition-all duration-200 hover:-translate-y-1">
-                  <h4 className="text-xl font-bold text-gray-800 dark:text-white mb-2">Location</h4>
-                  <p className="text-gray-600 dark:text-gray-300">Cairo, Egypt</p>
-                </div>
-                
-                <div className="animate-fade-in bg-gray-50 dark:bg-gray-800 p-6 rounded-xl hover:shadow-lg transition-all duration-200 hover:-translate-y-1">
-                  <h4 className="text-xl font-bold text-gray-800 dark:text-white mb-2">Contact</h4>
-                  <p className="text-gray-600 dark:text-gray-300">islamsaeed891@gmail.com</p>
-                  <p className="text-gray-600 dark:text-gray-300">(+2) 01022660017</p>
-                </div>
-              </div>
+            <div className="space-y-4 animate-fade-in">
+              {highlights.map((item) => (
+                <Card 
+                  key={item.title}
+                  className="bg-card hover:shadow-lg transition-all duration-200 hover:-translate-y-0.5"
+                >
+                  <CardContent className="p-5">
+                    <h4 className="text-lg font-bold text-foreground mb-1">{item.title}</h4>
+                    <p className="text-muted-foreground">{item.value}</p>
+                  </CardContent>
+                </Card>
+              ))}
             </div>
           </div>
         </div>

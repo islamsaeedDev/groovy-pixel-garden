@@ -1,6 +1,6 @@
-
 import { useState, useEffect } from 'react';
-import { ChevronDown, Download } from 'lucide-react';
+import { Download } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 const Hero = () => {
   const [text, setText] = useState('');
@@ -15,72 +15,74 @@ const Hero = () => {
       } else {
         clearInterval(timer);
       }
-    }, 100);
-    
+    }, 80);
     return () => clearInterval(timer);
   }, []);
 
   const scrollToSection = (sectionId: string) => {
-    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const element = document.getElementById(sectionId);
+    if (element) {
+      const offset = 80;
+      const elementPosition = element.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo({ top: elementPosition - offset, behavior: 'smooth' });
+    }
   };
 
   return (
-    <section id="home" className="py-16 md:py-20 flex items-center justify-center relative overflow-hidden bg-gradient-to-br from-portfolio-primary via-portfolio-secondary to-portfolio-accent dark:from-gray-900 dark:via-gray-800 dark:to-gray-700">
-      {/* Animated background elements */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-white opacity-10 rounded-full animate-pulse"></div>
-        <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-white opacity-5 rounded-full animate-pulse"></div>
+    <section id="home" className="py-16 md:py-20 flex items-center justify-center relative overflow-hidden bg-gradient-to-br from-primary via-accent to-portfolio-accent">
+      {/* Background decorations */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute -top-40 -right-40 w-80 h-80 bg-primary-foreground/10 rounded-full blur-3xl" />
+        <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-primary-foreground/5 rounded-full blur-3xl" />
       </div>
       
       <div className="container mx-auto px-4 sm:px-6 text-center relative z-10">
-        <div className="max-w-4xl mx-auto">
+        <div className="max-w-4xl mx-auto animate-fade-in">
           {/* Profile Picture */}
-          <div className="mb-6 flex justify-center animate-fade-in">
+          <div className="mb-6 flex justify-center">
             <img 
               src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop&crop=faces" 
               alt="Islam Saeed Said" 
-              className="w-32 h-32 md:w-40 md:h-40 rounded-full object-cover border-4 border-white shadow-2xl"
+              className="w-32 h-32 md:w-40 md:h-40 rounded-full object-cover border-4 border-primary-foreground/80 shadow-2xl"
             />
           </div>
           
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-3 sm:mb-4 animate-fade-in">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-primary-foreground mb-3 sm:mb-4">
             Islam Saeed Said
           </h1>
-          <div className="text-lg sm:text-xl md:text-2xl text-white/90 mb-4 sm:mb-6 h-8 sm:h-10 animate-fade-in">
-            <span className="border-r-2 border-white animate-pulse">{text}</span>
+          
+          <div className="text-lg sm:text-xl md:text-2xl text-primary-foreground/90 mb-4 sm:mb-6 h-8 sm:h-10">
+            <span className="border-r-2 border-primary-foreground">{text}</span>
           </div>
-          <p className="text-sm sm:text-base md:text-lg text-white/80 mb-6 sm:mb-8 max-w-2xl mx-auto leading-relaxed px-4 animate-fade-in">
+          
+          <p className="text-sm sm:text-base md:text-lg text-primary-foreground/80 mb-6 sm:mb-8 max-w-2xl mx-auto leading-relaxed px-4">
             Experienced Frontend Developer creating innovative digital experiences with React, TypeScript, and modern web technologies.
           </p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center items-stretch sm:items-center px-4 animate-fade-in">
-            <a 
-              href="#projects"
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToSection('projects');
-              }}
-              className="bg-white text-portfolio-primary px-6 py-2.5 rounded-full font-medium hover:bg-white/90 transition-all duration-200 hover:scale-105 shadow-lg text-center text-sm"
+          
+          <div className="flex flex-col sm:flex-row gap-3 justify-center items-stretch sm:items-center px-4">
+            <Button 
+              onClick={() => scrollToSection('projects')}
+              className="bg-primary-foreground text-primary hover:bg-primary-foreground/90 rounded-full px-6 shadow-lg"
             >
               View Projects
-            </a>
-            <a 
-              href="/cv.pdf" 
-              download="Islam_Saeed_Said_CV.pdf"
-              className="bg-white/10 backdrop-blur-sm border-2 border-white text-white px-6 py-2.5 rounded-full font-medium hover:bg-white hover:text-portfolio-primary transition-all duration-200 hover:scale-105 flex items-center justify-center gap-2 shadow-lg text-sm"
+            </Button>
+            <Button 
+              asChild
+              variant="outline" 
+              className="bg-primary-foreground/10 border-primary-foreground/50 text-primary-foreground hover:bg-primary-foreground hover:text-primary rounded-full px-6 shadow-lg"
             >
-              <Download className="w-4 h-4" />
-              Download CV
-            </a>
-            <a 
-              href="#contact"
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToSection('contact');
-              }}
-              className="border-2 border-white text-white px-6 py-2.5 rounded-full font-medium hover:bg-white hover:text-portfolio-primary transition-all duration-200 hover:scale-105 text-center text-sm"
+              <a href="/cv.pdf" download="Islam_Saeed_Said_CV.pdf">
+                <Download className="w-4 h-4 mr-2" />
+                Download CV
+              </a>
+            </Button>
+            <Button 
+              onClick={() => scrollToSection('contact')}
+              variant="outline"
+              className="border-primary-foreground/50 text-primary-foreground hover:bg-primary-foreground hover:text-primary rounded-full px-6"
             >
               Get In Touch
-            </a>
+            </Button>
           </div>
         </div>
       </div>
