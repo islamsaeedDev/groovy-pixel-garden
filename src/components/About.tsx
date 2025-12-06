@@ -1,12 +1,55 @@
+import { useEffect, useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
+import { supabase } from '@/integrations/supabase/client';
+
+type AboutContent = {
+  id: string;
+  subtitle: string | null;
+  content: string;
+};
+
+type ContactInfo = {
+  email: string;
+  phone: string | null;
+  location: string | null;
+};
 
 const About = () => {
+  const [aboutContent, setAboutContent] = useState<AboutContent | null>(null);
+  const [contactInfo, setContactInfo] = useState<ContactInfo | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      const [aboutRes, contactRes] = await Promise.all([
+        supabase.from('about_content').select('*').maybeSingle(),
+        supabase.from('contact_info').select('*').maybeSingle(),
+      ]);
+
+      if (aboutRes.data) setAboutContent(aboutRes.data);
+      if (contactRes.data) setContactInfo(contactRes.data);
+      setLoading(false);
+    };
+
+    fetchData();
+  }, []);
+
   const highlights = [
     { title: "Experience", value: "4-5 years in IT" },
-    { title: "Location", value: "Cairo, Egypt" },
-    { title: "Email", value: "islamsaeed891@gmail.com" },
-    { title: "Phone", value: "(+2) 01022660017" },
+    { title: "Location", value: contactInfo?.location || "Cairo, Egypt" },
+    { title: "Email", value: contactInfo?.email || "islamsaeed891@gmail.com" },
+    { title: "Phone", value: contactInfo?.phone || "(+2) 01022660017" },
   ];
+
+  if (loading) {
+    return (
+      <section id="about" className="py-20 bg-background">
+        <div className="container mx-auto px-6 text-center">
+          <div className="animate-pulse">Loading...</div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section id="about" className="py-20 bg-background">
@@ -22,9 +65,9 @@ const About = () => {
           <div className="grid md:grid-cols-2 gap-8 items-start">
             <Card className="bg-gradient-to-br from-primary to-accent border-0 text-primary-foreground animate-fade-in">
               <CardContent className="p-8">
-                <h3 className="text-2xl font-bold mb-4">Frontend Developer</h3>
+                <h3 className="text-2xl font-bold mb-4">{aboutContent?.subtitle || 'Frontend Developer'}</h3>
                 <p className="text-lg leading-relaxed mb-6 text-primary-foreground/90">
-                  I am an ambitious person looking for challenges in a creative environment to learn new things and upgrade my skills. I can work in large teams and do my best under pressure.
+                  {aboutContent?.content || 'I am an ambitious person looking for challenges in a creative environment to learn new things and upgrade my skills. I can work in large teams and do my best under pressure.'}
                 </p>
                 <div className="flex items-center gap-4">
                   <div className="w-12 h-12 bg-primary-foreground/20 rounded-full flex items-center justify-center text-2xl">

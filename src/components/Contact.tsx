@@ -1,12 +1,14 @@
+import { useEffect, useState } from 'react';
 import { Mail, Phone, MapPin, Linkedin, Github, ExternalLink } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { supabase } from '@/integrations/supabase/client';
 
-const contactInfo = [
-  { icon: Mail, label: "Email", value: "islamsaeed891@gmail.com", href: "mailto:islamsaeed891@gmail.com" },
-  { icon: Phone, label: "Phone", value: "(+2) 01022660017", href: "tel:+201022660017" },
-  { icon: MapPin, label: "Location", value: "Cairo, Egypt", href: "#" },
-];
+type ContactInfo = {
+  email: string;
+  phone: string | null;
+  location: string | null;
+};
 
 const socialLinks = [
   { icon: Linkedin, label: "LinkedIn", href: "https://www.linkedin.com/in/islam-saeed2/" },
@@ -15,6 +17,39 @@ const socialLinks = [
 ];
 
 const Contact = () => {
+  const [contactInfo, setContactInfo] = useState<ContactInfo | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchContactInfo = async () => {
+      const { data } = await supabase
+        .from('contact_info')
+        .select('*')
+        .maybeSingle();
+
+      if (data) setContactInfo(data);
+      setLoading(false);
+    };
+
+    fetchContactInfo();
+  }, []);
+
+  const contactItems = [
+    { icon: Mail, label: "Email", value: contactInfo?.email || "islamsaeed891@gmail.com", href: `mailto:${contactInfo?.email || "islamsaeed891@gmail.com"}` },
+    { icon: Phone, label: "Phone", value: contactInfo?.phone || "(+2) 01022660017", href: `tel:${contactInfo?.phone?.replace(/[^0-9+]/g, '') || "+201022660017"}` },
+    { icon: MapPin, label: "Location", value: contactInfo?.location || "Cairo, Egypt", href: "#" },
+  ];
+
+  if (loading) {
+    return (
+      <section id="contact" className="py-20 section-gradient-dark text-primary-foreground">
+        <div className="container mx-auto px-6 text-center">
+          <div className="animate-pulse">Loading...</div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section id="contact" className="py-20 section-gradient-dark text-primary-foreground">
       <div className="container mx-auto px-6">
@@ -33,7 +68,7 @@ const Contact = () => {
           <div className="animate-fade-in space-y-6">
             <h3 className="text-2xl font-bold mb-6">Contact Information</h3>
             
-            {contactInfo.map((info, index) => (
+            {contactItems.map((info, index) => (
               <a key={index} href={info.href} className="block group">
                 <Card className="bg-primary-foreground/10 border-0 backdrop-blur-sm hover:bg-primary-foreground/20 transition-all duration-200 hover:scale-[1.02]">
                   <CardContent className="p-4 flex items-center gap-4">
@@ -87,7 +122,7 @@ const Contact = () => {
               </ul>
 
               <Button asChild className="bg-gradient-to-r from-portfolio-accent to-primary-foreground text-portfolio-dark hover:opacity-90 rounded-full px-6">
-                <a href="mailto:islamsaeed891@gmail.com">
+                <a href={`mailto:${contactInfo?.email || "islamsaeed891@gmail.com"}`}>
                   <Mail className="w-4 h-4 mr-2" />
                   Send Email
                 </a>

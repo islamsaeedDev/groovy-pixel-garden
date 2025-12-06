@@ -1,22 +1,58 @@
+import { useEffect, useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
-import { Code, FileCode, Braces, FileType, Layers, Grid3X3, Palette, GitBranch } from 'lucide-react';
+import { Code, FileCode, Braces, FileType, Layers, Grid3X3, Palette, GitBranch, Wrench } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+
+type Skill = {
+  id: string;
+  name: string;
+  category: string;
+  level: number | null;
+  order_index: number | null;
+};
+
+const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
+  'HTML/CSS': FileCode,
+  'JavaScript/ES6': Braces,
+  'React': Code,
+  'TypeScript': FileType,
+  'Redux': Layers,
+  'Bootstrap': Grid3X3,
+  'MUI': Palette,
+  'Git': GitBranch,
+};
 
 const Skills = () => {
-  const skills = [
-    { name: 'HTML/CSS', icon: FileCode },
-    { name: 'JavaScript/ES6', icon: Braces },
-    { name: 'React', icon: Code },
-    { name: 'TypeScript', icon: FileType },
-    { name: 'Redux', icon: Layers },
-    { name: 'Bootstrap', icon: Grid3X3 },
-    { name: 'MUI', icon: Palette },
-    { name: 'Git', icon: GitBranch },
-  ];
+  const [technicalSkills, setTechnicalSkills] = useState<Skill[]>([]);
+  const [tools, setTools] = useState<Skill[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const tools = [
-    'Responsive Design', 'Git', 'REST APIs', 'UI/UX Design',
-    'Performance Optimization', 'Testing & Debugging', 'Team Collaboration'
-  ];
+  useEffect(() => {
+    const fetchSkills = async () => {
+      const { data, error } = await supabase
+        .from('skills')
+        .select('*')
+        .order('order_index', { ascending: true });
+
+      if (!error && data) {
+        setTechnicalSkills(data.filter(s => s.category === 'Technical'));
+        setTools(data.filter(s => s.category === 'Tools'));
+      }
+      setLoading(false);
+    };
+
+    fetchSkills();
+  }, []);
+
+  if (loading) {
+    return (
+      <section id="skills" className="py-20 section-gradient-light">
+        <div className="container mx-auto px-6 text-center">
+          <div className="animate-pulse">Loading skills...</div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section id="skills" className="py-20 section-gradient-light">
@@ -33,11 +69,11 @@ const Skills = () => {
           <div>
             <h3 className="text-2xl font-bold text-foreground mb-6">Technical Skills</h3>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              {skills.map((skill) => {
-                const IconComponent = skill.icon;
+              {technicalSkills.map((skill) => {
+                const IconComponent = iconMap[skill.name] || Wrench;
                 return (
                   <Card
-                    key={skill.name}
+                    key={skill.id}
                     className="bg-card hover:shadow-md transition-all duration-200 hover:-translate-y-1 border-border/50"
                   >
                     <CardContent className="p-4 flex flex-col items-center gap-3 text-center">
@@ -58,12 +94,12 @@ const Skills = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {tools.map((tool) => (
                 <Card
-                  key={tool}
+                  key={tool.id}
                   className="bg-card hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 border-l-4 border-l-primary"
                 >
                   <CardContent className="p-4 flex items-center gap-3">
                     <div className="w-2.5 h-2.5 bg-gradient-to-r from-primary to-accent rounded-full" />
-                    <span className="text-foreground font-medium">{tool}</span>
+                    <span className="text-foreground font-medium">{tool.name}</span>
                   </CardContent>
                 </Card>
               ))}
