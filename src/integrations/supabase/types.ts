@@ -95,6 +95,36 @@ export type Database = {
         }
         Relationships: []
       }
+      hero_content: {
+        Row: {
+          cv_url: string | null
+          description: string
+          id: string
+          name: string
+          profile_image: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          cv_url?: string | null
+          description: string
+          id?: string
+          name: string
+          profile_image?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          cv_url?: string | null
+          description?: string
+          id?: string
+          name?: string
+          profile_image?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       projects: {
         Row: {
           created_at: string
