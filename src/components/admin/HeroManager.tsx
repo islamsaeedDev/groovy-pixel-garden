@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { Save, Loader2 } from 'lucide-react';
+import ImageUpload from './ImageUpload';
 
 interface HeroContent {
   id: string;
@@ -117,15 +118,12 @@ const HeroManager = () => {
           />
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="profile_image">Profile Image URL</Label>
-          <Input
-            id="profile_image"
-            value={heroContent.profile_image || ''}
-            onChange={(e) => setHeroContent({ ...heroContent, profile_image: e.target.value })}
-            placeholder="https://example.com/image.jpg"
-          />
-        </div>
+        <ImageUpload
+          value={heroContent.profile_image}
+          onChange={(url) => setHeroContent({ ...heroContent, profile_image: url })}
+          folder="profile"
+          label="Profile Image"
+        />
 
         <div className="space-y-2">
           <Label htmlFor="cv_url">CV/Resume URL</Label>
