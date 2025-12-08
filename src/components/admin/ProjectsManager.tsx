@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { Plus, Edit, Trash2, Loader2 } from 'lucide-react';
 import type { Tables } from '@/integrations/supabase/types';
+import ImageUpload from './ImageUpload';
 
 type Project = Tables<'projects'>;
 
@@ -144,15 +145,14 @@ const ProjectsManager = () => {
                   required
                 />
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="image">Image URL</Label>
-                <Input
-                  id="image"
-                  value={formData.image}
-                  onChange={(e) => setFormData({ ...formData, image: e.target.value })}
-                />
-              </div>
             </div>
+
+            <ImageUpload
+              value={formData.image || null}
+              onChange={(url) => setFormData({ ...formData, image: url || '' })}
+              folder="projects"
+              label="Project Image"
+            />
 
             <div className="space-y-2">
               <Label htmlFor="description">Description *</Label>
