@@ -51,19 +51,19 @@ const Contact = () => {
   }
 
   return (
-    <section id="contact" className="py-20 section-gradient-dark text-primary-foreground">
-      <div className="container mx-auto px-6">
-        <div className="text-center mb-12 animate-fade-in">
-          <h2 className="text-4xl md:text-5xl font-bold mb-4">
+    <section id="contact" className="py-12 md:py-20 section-gradient-dark text-primary-foreground">
+      <div className="container mx-auto px-4 sm:px-6">
+        <div className="text-center mb-8 md:mb-12 animate-fade-in">
+          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4">
             Get In Touch
           </h2>
-          <div className="w-24 h-1 bg-gradient-to-r from-portfolio-accent to-primary-foreground mx-auto rounded-full" />
-          <p className="text-xl text-primary-foreground/80 mt-6 max-w-2xl mx-auto">
+          <div className="w-20 md:w-24 h-1 bg-gradient-to-r from-portfolio-accent to-primary-foreground mx-auto rounded-full" />
+          <p className="text-base sm:text-lg md:text-xl text-primary-foreground/80 mt-4 md:mt-6 max-w-2xl mx-auto px-4">
             Ready to bring your ideas to life? Let's collaborate and create something amazing together.
           </p>
         </div>
 
-        <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-8">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
           {/* Contact Information */}
           <div className="animate-fade-in space-y-6">
             <h3 className="text-2xl font-bold mb-6">Contact Information</h3>
@@ -106,9 +106,9 @@ const Contact = () => {
 
           {/* CTA Section */}
           <Card className="bg-primary-foreground/10 border-0 backdrop-blur-sm animate-fade-in">
-            <CardContent className="p-8">
-              <h3 className="text-2xl font-bold mb-4">Let's Work Together</h3>
-              <p className="text-primary-foreground/80 leading-relaxed mb-6">
+            <CardContent className="p-5 sm:p-8">
+              <h3 className="text-xl sm:text-2xl font-bold mb-4">Let's Work Together</h3>
+              <p className="text-sm sm:text-base text-primary-foreground/80 leading-relaxed mb-4 sm:mb-6">
                 I'm always interested in new opportunities and exciting projects. Whether you have a question, want to discuss a collaboration, or just want to say hello, feel free to reach out!
               </p>
               

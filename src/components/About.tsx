@@ -52,20 +52,20 @@ const About = () => {
   }
 
   return (
-    <section id="about" className="py-20 bg-background">
-      <div className="container mx-auto px-6">
+    <section id="about" className="py-12 md:py-20 bg-background">
+      <div className="container mx-auto px-4 sm:px-6">
         <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-12 animate-fade-in">
-            <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
+          <div className="text-center mb-8 md:mb-12 animate-fade-in">
+            <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-4">
               About Me
             </h2>
-            <div className="w-24 h-1 bg-gradient-to-r from-primary to-accent mx-auto rounded-full" />
+            <div className="w-20 md:w-24 h-1 bg-gradient-to-r from-primary to-accent mx-auto rounded-full" />
           </div>
           
-          <div className="grid md:grid-cols-2 gap-8 items-start">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 items-start">
             <Card className="bg-gradient-to-br from-primary to-accent border-0 text-primary-foreground animate-fade-in">
-              <CardContent className="p-8">
-                <h3 className="text-2xl font-bold mb-4">{aboutContent?.subtitle || 'Frontend Developer'}</h3>
+              <CardContent className="p-5 sm:p-8">
+                <h3 className="text-xl sm:text-2xl font-bold mb-4">{aboutContent?.subtitle || 'Frontend Developer'}</h3>
                 <p className="text-lg leading-relaxed mb-6 text-primary-foreground/90">
                   {aboutContent?.content || 'I am an ambitious person looking for challenges in a creative environment to learn new things and upgrade my skills. I can work in large teams and do my best under pressure.'}
                 </p>
