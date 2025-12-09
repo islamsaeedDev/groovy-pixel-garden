@@ -55,20 +55,20 @@ const Skills = () => {
   }
 
   return (
-    <section id="skills" className="py-20 section-gradient-light">
-      <div className="container mx-auto px-6">
-        <div className="text-center mb-12">
-          <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
+    <section id="skills" className="py-12 md:py-20 section-gradient-light">
+      <div className="container mx-auto px-4 sm:px-6">
+        <div className="text-center mb-8 md:mb-12">
+          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-4">
             Core Proficiencies
           </h2>
-          <div className="w-24 h-1 bg-gradient-to-r from-primary to-accent mx-auto rounded-full" />
+          <div className="w-20 md:w-24 h-1 bg-gradient-to-r from-primary to-accent mx-auto rounded-full" />
         </div>
 
-        <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-12">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
           {/* Technical Skills */}
           <div>
-            <h3 className="text-2xl font-bold text-foreground mb-6">Technical Skills</h3>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <h3 className="text-xl sm:text-2xl font-bold text-foreground mb-4 sm:mb-6">Technical Skills</h3>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
               {technicalSkills.map((skill) => {
                 const IconComponent = iconMap[skill.name] || Wrench;
                 return (
@@ -90,8 +90,8 @@ const Skills = () => {
 
           {/* Tools & Technologies */}
           <div>
-            <h3 className="text-2xl font-bold text-foreground mb-6">Tools & Expertise</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <h3 className="text-xl sm:text-2xl font-bold text-foreground mb-4 sm:mb-6">Tools & Expertise</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
               {tools.map((tool) => (
                 <Card
                   key={tool.id}
