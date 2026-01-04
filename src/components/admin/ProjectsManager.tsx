@@ -6,9 +6,25 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
-import { Plus, Edit, Trash2, Loader2, ChevronUp, ChevronDown, GripVertical } from 'lucide-react';
+import { Plus, Loader2, GripVertical } from 'lucide-react';
 import type { Tables } from '@/integrations/supabase/types';
 import ImageUpload from './ImageUpload';
+import SortableProjectItem from './SortableProjectItem';
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
 
 type Project = Tables<'projects'>;
 
@@ -24,6 +40,13 @@ const ProjectsManager = () => {
     demo_url: '',
     tags: ''
   });
+
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
 
   useEffect(() => {
     fetchProjects();
@@ -41,6 +64,39 @@ const ProjectsManager = () => {
       setProjects(data || []);
     }
     setLoading(false);
+  };
+
+  const handleDragEnd = async (event: DragEndEvent) => {
+    const { active, over } = event;
+
+    if (over && active.id !== over.id) {
+      const oldIndex = projects.findIndex((p) => p.id === active.id);
+      const newIndex = projects.findIndex((p) => p.id === over.id);
+
+      const newProjects = arrayMove(projects, oldIndex, newIndex);
+      setProjects(newProjects);
+
+      // Update order_index for all affected projects
+      const updates = newProjects.map((project, index) => ({
+        id: project.id,
+        order_index: index,
+      }));
+
+      for (const update of updates) {
+        const { error } = await supabase
+          .from('projects')
+          .update({ order_index: update.order_index })
+          .eq('id', update.id);
+
+        if (error) {
+          toast.error('Error saving order');
+          fetchProjects(); // Revert on error
+          return;
+        }
+      }
+
+      toast.success('Order updated');
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -69,9 +125,10 @@ const ProjectsManager = () => {
         fetchProjects();
       }
     } else {
+      const newOrderIndex = projects.length;
       const { error } = await supabase
         .from('projects')
-        .insert([projectData]);
+        .insert([{ ...projectData, order_index: newOrderIndex }]);
 
       if (error) {
         toast.error('Error creating project');
@@ -109,58 +166,6 @@ const ProjectsManager = () => {
       toast.success('Project deleted successfully');
       fetchProjects();
     }
-  };
-
-  const handleMoveUp = async (index: number) => {
-    if (index === 0) return;
-    
-    const currentProject = projects[index];
-    const previousProject = projects[index - 1];
-    
-    const updates = [
-      { id: currentProject.id, order_index: previousProject.order_index },
-      { id: previousProject.id, order_index: currentProject.order_index }
-    ];
-
-    for (const update of updates) {
-      const { error } = await supabase
-        .from('projects')
-        .update({ order_index: update.order_index })
-        .eq('id', update.id);
-      
-      if (error) {
-        toast.error('Error reordering projects');
-        return;
-      }
-    }
-    
-    fetchProjects();
-  };
-
-  const handleMoveDown = async (index: number) => {
-    if (index === projects.length - 1) return;
-    
-    const currentProject = projects[index];
-    const nextProject = projects[index + 1];
-    
-    const updates = [
-      { id: currentProject.id, order_index: nextProject.order_index },
-      { id: nextProject.id, order_index: currentProject.order_index }
-    ];
-
-    for (const update of updates) {
-      const { error } = await supabase
-        .from('projects')
-        .update({ order_index: update.order_index })
-        .eq('id', update.id);
-      
-      if (error) {
-        toast.error('Error reordering projects');
-        return;
-      }
-    }
-    
-    fetchProjects();
   };
 
   const resetForm = () => {
@@ -266,55 +271,29 @@ const ProjectsManager = () => {
             <GripVertical className="w-5 h-5 text-muted-foreground" />
             Reorder Projects
           </CardTitle>
-          <p className="text-sm text-muted-foreground">Use the arrows to change the display order of your projects</p>
+          <p className="text-sm text-muted-foreground">Drag and drop to change the display order</p>
         </CardHeader>
         <CardContent className="space-y-2">
-          {projects.map((project, index) => (
-            <div 
-              key={project.id} 
-              className="flex items-center gap-3 p-3 bg-muted/50 rounded-lg border"
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+          >
+            <SortableContext
+              items={projects.map((p) => p.id)}
+              strategy={verticalListSortingStrategy}
             >
-              <div className="flex flex-col gap-1">
-                <Button 
-                  size="icon" 
-                  variant="ghost" 
-                  className="h-6 w-6"
-                  onClick={() => handleMoveUp(index)}
-                  disabled={index === 0}
-                >
-                  <ChevronUp className="w-4 h-4" />
-                </Button>
-                <Button 
-                  size="icon" 
-                  variant="ghost" 
-                  className="h-6 w-6"
-                  onClick={() => handleMoveDown(index)}
-                  disabled={index === projects.length - 1}
-                >
-                  <ChevronDown className="w-4 h-4" />
-                </Button>
-              </div>
-              
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-medium text-muted-foreground bg-background px-2 py-0.5 rounded">
-                    #{index + 1}
-                  </span>
-                  <h4 className="font-medium truncate">{project.title}</h4>
-                </div>
-                <p className="text-sm text-muted-foreground truncate">{project.description}</p>
-              </div>
-              
-              <div className="flex gap-2 shrink-0">
-                <Button size="sm" variant="outline" onClick={() => handleEdit(project)}>
-                  <Edit className="w-4 h-4" />
-                </Button>
-                <Button size="sm" variant="destructive" onClick={() => handleDelete(project.id)}>
-                  <Trash2 className="w-4 h-4" />
-                </Button>
-              </div>
-            </div>
-          ))}
+              {projects.map((project, index) => (
+                <SortableProjectItem
+                  key={project.id}
+                  project={project}
+                  index={index}
+                  onEdit={handleEdit}
+                  onDelete={handleDelete}
+                />
+              ))}
+            </SortableContext>
+          </DndContext>
         </CardContent>
       </Card>
     </div>
