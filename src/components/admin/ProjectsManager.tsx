@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
-import { Plus, Edit, Trash2, Loader2 } from 'lucide-react';
+import { Plus, Edit, Trash2, Loader2, ChevronUp, ChevronDown, GripVertical } from 'lucide-react';
 import type { Tables } from '@/integrations/supabase/types';
 import ImageUpload from './ImageUpload';
 
@@ -111,6 +111,58 @@ const ProjectsManager = () => {
     }
   };
 
+  const handleMoveUp = async (index: number) => {
+    if (index === 0) return;
+    
+    const currentProject = projects[index];
+    const previousProject = projects[index - 1];
+    
+    const updates = [
+      { id: currentProject.id, order_index: previousProject.order_index },
+      { id: previousProject.id, order_index: currentProject.order_index }
+    ];
+
+    for (const update of updates) {
+      const { error } = await supabase
+        .from('projects')
+        .update({ order_index: update.order_index })
+        .eq('id', update.id);
+      
+      if (error) {
+        toast.error('Error reordering projects');
+        return;
+      }
+    }
+    
+    fetchProjects();
+  };
+
+  const handleMoveDown = async (index: number) => {
+    if (index === projects.length - 1) return;
+    
+    const currentProject = projects[index];
+    const nextProject = projects[index + 1];
+    
+    const updates = [
+      { id: currentProject.id, order_index: nextProject.order_index },
+      { id: nextProject.id, order_index: currentProject.order_index }
+    ];
+
+    for (const update of updates) {
+      const { error } = await supabase
+        .from('projects')
+        .update({ order_index: update.order_index })
+        .eq('id', update.id);
+      
+      if (error) {
+        toast.error('Error reordering projects');
+        return;
+      }
+    }
+    
+    fetchProjects();
+  };
+
   const resetForm = () => {
     setEditing(null);
     setFormData({
@@ -208,37 +260,63 @@ const ProjectsManager = () => {
         </CardContent>
       </Card>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {projects.map((project) => (
-          <Card key={project.id}>
-            <CardHeader>
-              <CardTitle className="flex items-center justify-between">
-                <span>{project.title}</span>
-                <div className="flex gap-2">
-                  <Button size="sm" variant="outline" onClick={() => handleEdit(project)}>
-                    <Edit className="w-4 h-4" />
-                  </Button>
-                  <Button size="sm" variant="destructive" onClick={() => handleDelete(project.id)}>
-                    <Trash2 className="w-4 h-4" />
-                  </Button>
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <GripVertical className="w-5 h-5 text-muted-foreground" />
+            Reorder Projects
+          </CardTitle>
+          <p className="text-sm text-muted-foreground">Use the arrows to change the display order of your projects</p>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          {projects.map((project, index) => (
+            <div 
+              key={project.id} 
+              className="flex items-center gap-3 p-3 bg-muted/50 rounded-lg border"
+            >
+              <div className="flex flex-col gap-1">
+                <Button 
+                  size="icon" 
+                  variant="ghost" 
+                  className="h-6 w-6"
+                  onClick={() => handleMoveUp(index)}
+                  disabled={index === 0}
+                >
+                  <ChevronUp className="w-4 h-4" />
+                </Button>
+                <Button 
+                  size="icon" 
+                  variant="ghost" 
+                  className="h-6 w-6"
+                  onClick={() => handleMoveDown(index)}
+                  disabled={index === projects.length - 1}
+                >
+                  <ChevronDown className="w-4 h-4" />
+                </Button>
+              </div>
+              
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-medium text-muted-foreground bg-background px-2 py-0.5 rounded">
+                    #{index + 1}
+                  </span>
+                  <h4 className="font-medium truncate">{project.title}</h4>
                 </div>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">{project.description}</p>
-              {project.tags && project.tags.length > 0 && (
-                <div className="flex flex-wrap gap-2 mt-2">
-                  {project.tags.map((tag, i) => (
-                    <span key={i} className="text-xs bg-muted px-2 py-1 rounded">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+                <p className="text-sm text-muted-foreground truncate">{project.description}</p>
+              </div>
+              
+              <div className="flex gap-2 shrink-0">
+                <Button size="sm" variant="outline" onClick={() => handleEdit(project)}>
+                  <Edit className="w-4 h-4" />
+                </Button>
+                <Button size="sm" variant="destructive" onClick={() => handleDelete(project.id)}>
+                  <Trash2 className="w-4 h-4" />
+                </Button>
+              </div>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
     </div>
   );
 };
