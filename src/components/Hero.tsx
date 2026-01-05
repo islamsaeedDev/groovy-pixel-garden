@@ -139,7 +139,7 @@ const Hero = () => {
             <Button 
               onClick={() => scrollToSection('contact')}
               variant="outline"
-              className="border-primary-foreground/50 text-primary-foreground hover:bg-primary-foreground hover:text-primary rounded-full px-6"
+              className="bg-primary-foreground/10 border-primary-foreground/50 text-white hover:bg-primary-foreground hover:text-primary rounded-full px-6"
             >
               Get In Touch
             </Button>
