@@ -104,6 +104,7 @@ export type Database = {
           profile_image: string | null
           title: string
           updated_at: string
+          view_more_projects_url: string | null
         }
         Insert: {
           cv_url?: string | null
@@ -113,6 +114,7 @@ export type Database = {
           profile_image?: string | null
           title: string
           updated_at?: string
+          view_more_projects_url?: string | null
         }
         Update: {
           cv_url?: string | null
@@ -122,6 +124,7 @@ export type Database = {
           profile_image?: string | null
           title?: string
           updated_at?: string
+          view_more_projects_url?: string | null
         }
         Relationships: []
       }

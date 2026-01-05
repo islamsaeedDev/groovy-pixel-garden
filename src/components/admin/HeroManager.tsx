@@ -16,6 +16,7 @@ interface HeroContent {
   description: string;
   profile_image: string | null;
   cv_url: string | null;
+  view_more_projects_url: string | null;
 }
 
 const HeroManager = () => {
@@ -54,6 +55,7 @@ const HeroManager = () => {
         description: heroContent.description,
         profile_image: heroContent.profile_image,
         cv_url: heroContent.cv_url,
+        view_more_projects_url: heroContent.view_more_projects_url,
       })
       .eq('id', heroContent.id);
 
@@ -132,6 +134,16 @@ const HeroManager = () => {
             value={heroContent.cv_url || ''}
             onChange={(e) => setHeroContent({ ...heroContent, cv_url: e.target.value })}
             placeholder="/cv.pdf or https://example.com/cv.pdf"
+          />
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="view_more_projects_url">View More Projects URL (Optional)</Label>
+          <Input
+            id="view_more_projects_url"
+            value={heroContent.view_more_projects_url || ''}
+            onChange={(e) => setHeroContent({ ...heroContent, view_more_projects_url: e.target.value })}
+            placeholder="https://github.com/username or https://portfolio.com/projects"
           />
         </div>
 

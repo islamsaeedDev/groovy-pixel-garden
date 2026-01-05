@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Download, Loader2 } from 'lucide-react';
+import { Download, Loader2, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -9,6 +9,7 @@ interface HeroContent {
   description: string;
   profile_image: string | null;
   cv_url: string | null;
+  view_more_projects_url: string | null;
 }
 
 const Hero = () => {
@@ -120,6 +121,18 @@ const Hero = () => {
                 <a href={heroContent.cv_url} download={`${heroContent.name.replace(/\s+/g, '_')}_CV.pdf`}>
                   <Download className="w-4 h-4 mr-2" />
                   Download CV
+                </a>
+              </Button>
+            )}
+            {heroContent.view_more_projects_url && (
+              <Button 
+                asChild
+                variant="outline"
+                className="border-primary-foreground/50 text-primary-foreground hover:bg-primary-foreground hover:text-primary rounded-full px-6"
+              >
+                <a href={heroContent.view_more_projects_url} target="_blank" rel="noopener noreferrer">
+                  <ExternalLink className="w-4 h-4 mr-2" />
+                  View More Projects
                 </a>
               </Button>
             )}
