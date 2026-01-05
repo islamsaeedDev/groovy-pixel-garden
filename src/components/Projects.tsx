@@ -17,10 +17,14 @@ type Project = {
   order_index: number | null;
 };
 
+const PROJECTS_PER_PAGE = 9;
+
 const Projects = () => {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [hoveredProject, setHoveredProject] = useState<number | null>(null);
+  const [visibleCount, setVisibleCount] = useState(PROJECTS_PER_PAGE);
 
   useEffect(() => {
     const fetchProjects = async () => {
@@ -37,6 +41,17 @@ const Projects = () => {
 
     fetchProjects();
   }, []);
+
+  const handleLoadMore = () => {
+    setLoadingMore(true);
+    setTimeout(() => {
+      setVisibleCount(prev => prev + PROJECTS_PER_PAGE);
+      setLoadingMore(false);
+    }, 300);
+  };
+
+  const visibleProjects = projects.slice(0, visibleCount);
+  const hasMoreProjects = visibleCount < projects.length;
 
   if (loading) {
     return (
@@ -63,7 +78,7 @@ const Projects = () => {
 
         {/* Projects Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 max-w-7xl mx-auto">
-          {projects.map((project, index) => (
+          {visibleProjects.map((project, index) => (
             <Card
               key={project.id}
               className="group overflow-hidden bg-card animate-fade-in hover:shadow-lg transition-all duration-200 hover:-translate-y-1"
@@ -145,15 +160,19 @@ const Projects = () => {
           ))}
         </div>
 
-        {/* View More */}
-        <div className="text-center mt-10 animate-fade-in">
-          <Button asChild className="rounded-full px-8">
-            <a href="https://github.com/islamsaeed" target="_blank" rel="noopener noreferrer">
-              <Github className="w-4 h-4 mr-2" />
-              View More Projects
-            </a>
-          </Button>
-        </div>
+        {/* Load More */}
+        {hasMoreProjects && (
+          <div className="text-center mt-10 animate-fade-in">
+            <Button 
+              onClick={handleLoadMore} 
+              disabled={loadingMore}
+              variant="outline"
+              className="rounded-full px-8"
+            >
+              {loadingMore ? 'Loading...' : `Load More (${projects.length - visibleCount} remaining)`}
+            </Button>
+          </div>
+        )}
       </div>
     </section>
   );
