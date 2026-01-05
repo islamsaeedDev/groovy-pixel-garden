@@ -16,11 +16,17 @@ const navItems = [
   { id: 'contact', label: 'Contact' },
 ];
 
+interface HeroContent {
+  cv_url: string | null;
+  name: string;
+}
+
 const Navbar = () => {
   const [activeSection, setActiveSection] = useState('home');
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
+  const [heroContent, setHeroContent] = useState<HeroContent | null>(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -47,6 +53,17 @@ const Navbar = () => {
     supabase.auth.getSession().then(({ data: { session } }) => setSession(session));
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_, session) => setSession(session));
     return () => subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    const fetchHeroContent = async () => {
+      const { data } = await supabase
+        .from('hero_content')
+        .select('cv_url, name')
+        .single();
+      if (data) setHeroContent(data);
+    };
+    fetchHeroContent();
   }, []);
 
   const scrollToSection = (sectionId: string) => {
@@ -124,21 +141,23 @@ const Navbar = () => {
                 Admin
               </Button>
             )}
-            <Button 
-              asChild
-              variant="outline" 
-              size="sm"
-              className={cn(
-                isScrolled 
-                  ? "" 
-                  : "bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground hover:bg-primary-foreground/20"
-              )}
-            >
-              <a href="/cv.pdf" download="Islam_Saeed_Said_CV.pdf">
-                <Download className="w-4 h-4 mr-1" />
-                CV
-              </a>
-            </Button>
+            {heroContent?.cv_url && (
+              <Button 
+                asChild
+                variant="outline" 
+                size="sm"
+                className={cn(
+                  isScrolled 
+                    ? "" 
+                    : "bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground hover:bg-primary-foreground/20"
+                )}
+              >
+                <a href={heroContent.cv_url} download={`${heroContent.name?.replace(/\s+/g, '_') || 'CV'}.pdf`}>
+                  <Download className="w-4 h-4 mr-1" />
+                  CV
+                </a>
+              </Button>
+            )}
             <ThemeToggle />
           </div>
 
@@ -185,12 +204,14 @@ const Navbar = () => {
                   Admin Dashboard
                 </Button>
               )}
-              <Button asChild variant="outline" size="sm" className="w-full">
-                <a href="/cv.pdf" download="Islam_Saeed_Said_CV.pdf">
-                  <Download className="w-4 h-4 mr-2" />
-                  Download CV
-                </a>
-              </Button>
+              {heroContent?.cv_url && (
+                <Button asChild variant="outline" size="sm" className="w-full">
+                  <a href={heroContent.cv_url} download={`${heroContent.name?.replace(/\s+/g, '_') || 'CV'}.pdf`}>
+                    <Download className="w-4 h-4 mr-2" />
+                    Download CV
+                  </a>
+                </Button>
+              )}
             </div>
           </div>
         </div>
