@@ -107,7 +107,7 @@ const Contact = () => {
           {/* CTA Section */}
           <Card className="bg-primary-foreground/10 border-0 backdrop-blur-sm animate-fade-in">
             <CardContent className="p-5 sm:p-8">
-              <h3 className="text-xl sm:text-2xl font-bold mb-4">Let's Work Together</h3>
+              <h3 className="text-xl sm:text-2xl font-bold mb-4 text-white">Let's Work Together</h3>
               <p className="text-sm sm:text-base text-primary-foreground/80 leading-relaxed mb-4 sm:mb-6">
                 I'm always interested in new opportunities and exciting projects. Whether you have a question, want to discuss a collaboration, or just want to say hello, feel free to reach out!
               </p>
