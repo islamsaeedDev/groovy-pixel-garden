@@ -3,6 +3,7 @@ import { Mail, Phone, MapPin, Linkedin, Github, ExternalLink } from 'lucide-reac
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
+import { fallbackContact } from '@/lib/fallbackData';
 
 type ContactInfo = {
   email: string;
@@ -27,7 +28,7 @@ const Contact = () => {
         .select('*')
         .maybeSingle();
 
-      if (data) setContactInfo(data);
+      setContactInfo(data ?? fallbackContact);
       setLoading(false);
     };
 

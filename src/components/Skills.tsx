@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Code, FileCode, Braces, FileType, Layers, Grid3X3, Palette, GitBranch, Wrench } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { fallbackSkills } from '@/lib/fallbackData';
 
 type Skill = {
   id: string;
@@ -34,7 +35,11 @@ const Skills = () => {
         .select('*')
         .order('order_index', { ascending: true });
 
-      if (!error && data) {
+      if (error || !data || data.length === 0) {
+        // Database unreachable or empty — show the saved snapshot instead
+        setTechnicalSkills(fallbackSkills.filter(s => s.category === 'Technical'));
+        setTools(fallbackSkills.filter(s => s.category === 'Tools'));
+      } else {
         setTechnicalSkills(data.filter(s => s.category === 'Technical'));
         setTools(data.filter(s => s.category === 'Tools'));
       }

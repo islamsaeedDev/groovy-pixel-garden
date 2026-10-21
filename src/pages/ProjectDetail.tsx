@@ -2,6 +2,7 @@ import { useParams, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Github, ExternalLink, ArrowLeft } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { fallbackProjects } from '@/lib/fallbackData';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
@@ -18,8 +19,13 @@ const ProjectDetail = () => {
         .select('*')
         .eq('id', id)
         .single();
-      
-      if (error) throw error;
+
+      if (error || !data) {
+        // Database unreachable — fall back to the saved snapshot
+        const fallback = fallbackProjects.find(p => p.id === id);
+        if (fallback) return fallback;
+        throw error ?? new Error('Project not found');
+      }
       return data;
     },
     enabled: !!id,

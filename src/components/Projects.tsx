@@ -5,6 +5,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
+import { fallbackProjects } from '@/lib/fallbackData';
 
 type Project = {
   id: string;
@@ -33,7 +34,10 @@ const Projects = () => {
         .select('*')
         .order('order_index', { ascending: true });
 
-      if (!error && data) {
+      if (error || !data || data.length === 0) {
+        // Database unreachable or empty — show the saved snapshot instead
+        setProjects(fallbackProjects);
+      } else {
         setProjects(data);
       }
       setLoading(false);

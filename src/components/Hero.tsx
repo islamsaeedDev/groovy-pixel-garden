@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Download, Loader2, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
+import { fallbackHero } from '@/lib/fallbackData';
 
 interface HeroContent {
   name: string;
@@ -25,9 +26,10 @@ const Hero = () => {
         .single();
 
       if (error) {
-        console.error('Error fetching hero content:', error);
+        console.error('Error fetching hero content, using fallback:', error);
+        setHeroContent(fallbackHero);
       } else {
-        setHeroContent(data);
+        setHeroContent(data ?? fallbackHero);
       }
       setLoading(false);
     };
