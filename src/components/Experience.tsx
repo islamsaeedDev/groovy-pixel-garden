@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Calendar, MapPin, Briefcase } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { supabase } from '@/integrations/supabase/client';
+import { fallbackExperiences } from '@/lib/fallbackData';
 
 type Experience = {
   id: string;
@@ -24,7 +25,10 @@ const Experience = () => {
         .select('*')
         .order('order_index', { ascending: true });
 
-      if (!error && data) {
+      if (error || !data || data.length === 0) {
+        // Database unreachable or empty — show the saved snapshot instead
+        setExperiences(fallbackExperiences);
+      } else {
         setExperiences(data);
       }
       setLoading(false);

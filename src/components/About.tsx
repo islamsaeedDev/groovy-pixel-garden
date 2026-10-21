@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { supabase } from '@/integrations/supabase/client';
+import { fallbackAbout, fallbackContact } from '@/lib/fallbackData';
 
 type AboutContent = {
   id: string;
@@ -26,8 +27,8 @@ const About = () => {
         supabase.from('contact_info').select('*').maybeSingle(),
       ]);
 
-      if (aboutRes.data) setAboutContent(aboutRes.data);
-      if (contactRes.data) setContactInfo(contactRes.data);
+      setAboutContent(aboutRes.data ?? fallbackAbout);
+      setContactInfo(contactRes.data ?? fallbackContact);
       setLoading(false);
     };
 
