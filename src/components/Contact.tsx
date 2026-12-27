@@ -55,7 +55,7 @@ const Contact = () => {
       icon: Mail,
       label: "Email",
       value: contactInfo?.email || "islamsaeed891@gmail.com",
-      href: `mailto:${contactInfo?.email || "islamsaeed891@gmail.com"}`,
+      href: `mailto:${contactInfo?.email || "islamsaeedw@gmail.com"}`,
     },
     {
       icon: Phone,
@@ -177,7 +177,7 @@ const Contact = () => {
                 className="bg-gradient-to-r from-portfolio-accent to-primary-foreground text-portfolio-dark hover:opacity-90 rounded-full px-6"
               >
                 <a
-                  href={`mailto:${contactInfo?.email || "islamsaeed891@gmail.com"}`}
+                  href={`mailto:${contactInfo?.email || "islamsaeedw@gmail.com"}`}
                 >
                   <Mail className="w-4 h-4 mr-2" />
                   Send Email

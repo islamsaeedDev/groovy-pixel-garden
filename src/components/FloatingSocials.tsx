@@ -9,7 +9,7 @@ const FloatingSocials = () => {
       label: "LinkedIn",
     },
     // { icon: Twitter, href: 'https://twitter.com', label: 'Twitter' },
-    { icon: Mail, href: "mailto:eslamsaeed892@gmail.com", label: "Email" },
+    { icon: Mail, href: "mailto:islamsaeedw@gmail.com", label: "Email" },
   ];
 
   return (
