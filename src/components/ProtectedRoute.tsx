@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
-import { Navigate } from 'react-router-dom';
-import { useAuth } from '@clerk/clerk-react';
+import { Navigate, useNavigate } from 'react-router-dom';
+import { useClerk } from '@clerk/react';
+import { ShieldAlert, ArrowLeft, LogOut } from 'lucide-react';
 import LoadingSpinner from './LoadingSpinner';
-import { apiRequest } from '@/lib/api';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useAdminAuth } from '@/hooks/useAdminAuth';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -11,44 +13,11 @@ interface ProtectedRouteProps {
 const hasClerkKey = Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
 
 const ClerkProtectedRoute = ({ children }: ProtectedRouteProps) => {
-  const { isLoaded, isSignedIn, getToken } = useAuth();
-  const [checkingRole, setCheckingRole] = useState(true);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const { isLoaded, isSignedIn, isCheckingRole, isAdmin, email, error } = useAdminAuth();
+  const { signOut } = useClerk();
+  const navigate = useNavigate();
 
-  useEffect(() => {
-    let active = true;
-
-    const verifyAdmin = async () => {
-      if (!isLoaded) return;
-      if (!isSignedIn) {
-        if (active) {
-          setIsAdmin(false);
-          setCheckingRole(false);
-        }
-        return;
-      }
-
-      try {
-        const token = await getToken();
-        const data = await apiRequest<{ isAdmin: boolean }>('/api/auth/role', { token });
-        if (active) {
-          setIsAdmin(Boolean(data.isAdmin));
-        }
-      } catch (error) {
-        console.error('Error checking admin role:', error);
-        if (active) setIsAdmin(false);
-      } finally {
-        if (active) setCheckingRole(false);
-      }
-    };
-
-    verifyAdmin();
-    return () => {
-      active = false;
-    };
-  }, [isLoaded, isSignedIn, getToken]);
-
-  if (!isLoaded || checkingRole) {
+  if (!isLoaded || isCheckingRole) {
     return <LoadingSpinner />;
   }
 
@@ -56,8 +25,38 @@ const ClerkProtectedRoute = ({ children }: ProtectedRouteProps) => {
     return <Navigate to="/auth" replace />;
   }
 
-  if (!isAdmin) {
-    return <Navigate to="/" replace />;
+  if (error || !isAdmin) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background p-4">
+        <Card className="w-full max-w-md">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-xl">
+              <ShieldAlert className="h-5 w-5 text-destructive" />
+              {error ? 'Unable to Verify Admin Access' : 'Admin Access Required'}
+            </CardTitle>
+            <CardDescription>
+              {error
+                ? 'Could not reach /api/auth/role. On local dev, run "vercel dev" so API routes are active.'
+                : `Signed in as ${email ?? 'current user'}, which does not have admin permissions.`}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex gap-2">
+            <Button variant="outline" className="flex-1" onClick={() => navigate('/')}>
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Portfolio
+            </Button>
+            <Button
+              variant="destructive"
+              className="flex-1"
+              onClick={() => signOut({ redirectUrl: '/' })}
+            >
+              <LogOut className="h-4 w-4 mr-2" />
+              Sign Out
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
   }
 
   return <>{children}</>;

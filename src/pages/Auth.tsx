@@ -1,4 +1,4 @@
-import { SignIn, SignedIn, SignedOut } from '@clerk/clerk-react';
+import { SignIn, Show } from '@clerk/react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -30,19 +30,26 @@ const Auth = () => {
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-portfolio-primary via-portfolio-secondary to-portfolio-accent p-4 gap-4">
-      <SignedIn>
+      <Show when="signed-in">
         <Navigate to="/admin" replace />
-      </SignedIn>
-      <SignedOut>
+      </Show>
+      <Show when="signed-out">
         <SignIn
           routing="path"
           path="/auth"
           forceRedirectUrl="/admin"
+          appearance={{
+            elements: {
+              footerAction: { display: 'none' },
+              socialButtons: { display: 'none' },
+              dividerRow: { display: 'none' },
+            },
+          }}
         />
         <Button variant="ghost" className="text-primary-foreground" onClick={() => navigate('/')}>
           Back to Portfolio
         </Button>
-      </SignedOut>
+      </Show>
     </div>
   );
 };

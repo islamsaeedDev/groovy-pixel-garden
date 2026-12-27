@@ -3,36 +3,39 @@ import { Menu, X, Download, Shield } from 'lucide-react';
 import { ThemeToggle } from './ThemeToggle';
 import { Button } from "@/components/ui/button";
 import { cn } from '@/lib/utils';
-import { useAuth } from '@clerk/clerk-react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { apiRequest } from '@/lib/api';
+import { useAdminAuth } from '@/hooks/useAdminAuth';
 
 const hasClerkKey = Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
 
 const ClerkAdminButton = ({
   isScrolled,
   mobile = false,
+  onNavigate,
 }: {
   isScrolled: boolean;
   mobile?: boolean;
+  onNavigate?: () => void;
 }) => {
-  const { isSignedIn } = useAuth();
-  const navigate = useNavigate();
+  const { isSignedIn } = useAdminAuth();
 
   if (!isSignedIn) return null;
 
   if (mobile) {
     return (
-      <Button onClick={() => navigate('/admin')} variant="outline" size="sm" className="w-full">
-        <Shield className="w-4 h-4 mr-2" />
-        Admin Dashboard
+      <Button asChild variant="outline" size="sm" className="w-full" onClick={onNavigate}>
+        <Link to="/admin">
+          <Shield className="w-4 h-4 mr-2" />
+          Admin Dashboard
+        </Link>
       </Button>
     );
   }
 
   return (
     <Button
-      onClick={() => navigate('/admin')}
+      asChild
       variant="outline"
       size="sm"
       className={cn(
@@ -41,8 +44,10 @@ const ClerkAdminButton = ({
           : 'bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground hover:bg-primary-foreground/20',
       )}
     >
-      <Shield className="w-4 h-4 mr-1" />
-      Admin
+      <Link to="/admin">
+        <Shield className="w-4 h-4 mr-1" />
+        Admin
+      </Link>
     </Button>
   );
 };
@@ -217,7 +222,13 @@ const Navbar = () => {
               </button>
             ))}
             <div className="pt-4 px-4 border-t border-border space-y-2">
-              {hasClerkKey && <ClerkAdminButton isScrolled={isScrolled} mobile />}
+              {hasClerkKey && (
+                <ClerkAdminButton
+                  isScrolled={isScrolled}
+                  mobile
+                  onNavigate={() => setIsMobileMenuOpen(false)}
+                />
+              )}
               {heroContent?.cv_url && (
                 <Button asChild variant="outline" size="sm" className="w-full">
                   <a href={heroContent.cv_url} download={`${heroContent.name?.replace(/\s+/g, '_') || 'CV'}.pdf`}>
