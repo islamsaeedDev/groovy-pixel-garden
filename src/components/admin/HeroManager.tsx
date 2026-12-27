@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@clerk/clerk-react';
+import { apiRequest, type HeroContent } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -9,17 +10,8 @@ import { useToast } from '@/hooks/use-toast';
 import { Save, Loader2 } from 'lucide-react';
 import ImageUpload from './ImageUpload';
 
-interface HeroContent {
-  id: string;
-  name: string;
-  title: string;
-  description: string;
-  profile_image: string | null;
-  cv_url: string | null;
-  view_more_projects_url: string | null;
-}
-
 const HeroManager = () => {
+  const { getToken } = useAuth();
   const [heroContent, setHeroContent] = useState<HeroContent | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -30,15 +22,23 @@ const HeroManager = () => {
   }, []);
 
   const fetchHeroContent = async () => {
-    const { data, error } = await supabase
-      .from('hero_content')
-      .select('*')
-      .single();
-
-    if (error) {
+    try {
+      const data = await apiRequest<HeroContent | null>('/api/hero');
+      if (data) {
+        setHeroContent(data);
+      } else {
+        setHeroContent({
+          id: '',
+          name: '',
+          title: '',
+          description: '',
+          profile_image: null,
+          cv_url: null,
+          view_more_projects_url: null,
+        });
+      }
+    } catch (error) {
       console.error('Error fetching hero content:', error);
-    } else {
-      setHeroContent(data);
     }
     setLoading(false);
   };
@@ -47,28 +47,31 @@ const HeroManager = () => {
     if (!heroContent) return;
 
     setSaving(true);
-    const { error } = await supabase
-      .from('hero_content')
-      .update({
-        name: heroContent.name,
-        title: heroContent.title,
-        description: heroContent.description,
-        profile_image: heroContent.profile_image,
-        cv_url: heroContent.cv_url,
-        view_more_projects_url: heroContent.view_more_projects_url,
-      })
-      .eq('id', heroContent.id);
-
-    if (error) {
+    try {
+      const token = await getToken();
+      const saved = await apiRequest<HeroContent>('/api/hero', {
+        method: 'PUT',
+        token,
+        body: JSON.stringify({
+          id: heroContent.id || undefined,
+          name: heroContent.name,
+          title: heroContent.title,
+          description: heroContent.description,
+          profile_image: heroContent.profile_image,
+          cv_url: heroContent.cv_url,
+          view_more_projects_url: heroContent.view_more_projects_url,
+        }),
+      });
+      setHeroContent(saved);
+      toast({
+        title: 'Success',
+        description: 'Hero content saved successfully',
+      });
+    } catch {
       toast({
         title: 'Error',
         description: 'Failed to save hero content',
         variant: 'destructive',
-      });
-    } else {
-      toast({
-        title: 'Success',
-        description: 'Hero content saved successfully',
       });
     }
     setSaving(false);

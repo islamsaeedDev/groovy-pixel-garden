@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@clerk/clerk-react';
+import { apiRequest, type AboutContent } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -7,11 +8,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
-import type { Tables } from '@/integrations/supabase/types';
-
-type AboutContent = Tables<'about_content'>;
-
 const AboutManager = () => {
+  const { getToken } = useAuth();
   const [content, setContent] = useState<AboutContent | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -25,19 +23,17 @@ const AboutManager = () => {
   }, []);
 
   const fetchContent = async () => {
-    const { data, error } = await supabase
-      .from('about_content')
-      .select('*')
-      .single();
-
-    if (error && error.code !== 'PGRST116') {
+    try {
+      const data = await apiRequest<AboutContent | null>('/api/about');
+      if (data) {
+        setContent(data);
+        setFormData({
+          subtitle: data.subtitle || '',
+          content: data.content,
+        });
+      }
+    } catch {
       toast.error('Error fetching about content');
-    } else if (data) {
-      setContent(data);
-      setFormData({
-        subtitle: data.subtitle || '',
-        content: data.content
-      });
     }
     setLoading(false);
   };
@@ -46,29 +42,20 @@ const AboutManager = () => {
     e.preventDefault();
     setSaving(true);
 
-    if (content) {
-      const { error } = await supabase
-        .from('about_content')
-        .update(formData)
-        .eq('id', content.id);
-
-      if (error) {
-        toast.error('Error updating about content');
-      } else {
-        toast.success('About content updated successfully');
-        fetchContent();
-      }
-    } else {
-      const { error } = await supabase
-        .from('about_content')
-        .insert([formData]);
-
-      if (error) {
-        toast.error('Error creating about content');
-      } else {
-        toast.success('About content created successfully');
-        fetchContent();
-      }
+    try {
+      const token = await getToken();
+      await apiRequest<AboutContent>('/api/about', {
+        method: 'PUT',
+        token,
+        body: JSON.stringify({
+          id: content?.id,
+          ...formData,
+        }),
+      });
+      toast.success(content ? 'About content updated successfully' : 'About content created successfully');
+      fetchContent();
+    } catch {
+      toast.error(content ? 'Error updating about content' : 'Error creating about content');
     }
     setSaving(false);
   };

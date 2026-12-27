@@ -4,7 +4,7 @@ import { Github, ExternalLink, Eye } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { supabase } from '@/integrations/supabase/client';
+import { apiRequest } from '@/lib/api';
 import { fallbackProjects } from '@/lib/fallbackData';
 
 type Project = {
@@ -29,16 +29,15 @@ const Projects = () => {
 
   useEffect(() => {
     const fetchProjects = async () => {
-      const { data, error } = await supabase
-        .from('projects')
-        .select('*')
-        .order('order_index', { ascending: true });
-
-      if (error || !data || data.length === 0) {
-        // Database unreachable or empty — show the saved snapshot instead
+      try {
+        const data = await apiRequest<Project[]>('/api/projects');
+        if (!data || data.length === 0) {
+          setProjects(fallbackProjects);
+        } else {
+          setProjects(data);
+        }
+      } catch {
         setProjects(fallbackProjects);
-      } else {
-        setProjects(data);
       }
       setLoading(false);
     };

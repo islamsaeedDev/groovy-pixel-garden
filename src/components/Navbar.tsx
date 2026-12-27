@@ -3,9 +3,49 @@ import { Menu, X, Download, Shield } from 'lucide-react';
 import { ThemeToggle } from './ThemeToggle';
 import { Button } from "@/components/ui/button";
 import { cn } from '@/lib/utils';
-import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@clerk/clerk-react';
 import { useNavigate } from 'react-router-dom';
-import type { Session } from '@supabase/supabase-js';
+import { apiRequest } from '@/lib/api';
+
+const hasClerkKey = Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
+
+const ClerkAdminButton = ({
+  isScrolled,
+  mobile = false,
+}: {
+  isScrolled: boolean;
+  mobile?: boolean;
+}) => {
+  const { isSignedIn } = useAuth();
+  const navigate = useNavigate();
+
+  if (!isSignedIn) return null;
+
+  if (mobile) {
+    return (
+      <Button onClick={() => navigate('/admin')} variant="outline" size="sm" className="w-full">
+        <Shield className="w-4 h-4 mr-2" />
+        Admin Dashboard
+      </Button>
+    );
+  }
+
+  return (
+    <Button
+      onClick={() => navigate('/admin')}
+      variant="outline"
+      size="sm"
+      className={cn(
+        isScrolled
+          ? ''
+          : 'bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground hover:bg-primary-foreground/20',
+      )}
+    >
+      <Shield className="w-4 h-4 mr-1" />
+      Admin
+    </Button>
+  );
+};
 
 const navItems = [
   { id: 'home', label: 'Home' },
@@ -25,9 +65,7 @@ const Navbar = () => {
   const [activeSection, setActiveSection] = useState('home');
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [session, setSession] = useState<Session | null>(null);
   const [heroContent, setHeroContent] = useState<HeroContent | null>(null);
-  const navigate = useNavigate();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -50,18 +88,13 @@ const Navbar = () => {
   }, []);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => setSession(session));
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_, session) => setSession(session));
-    return () => subscription.unsubscribe();
-  }, []);
-
-  useEffect(() => {
     const fetchHeroContent = async () => {
-      const { data } = await supabase
-        .from('hero_content')
-        .select('cv_url, name')
-        .single();
-      if (data) setHeroContent(data);
+      try {
+        const data = await apiRequest<HeroContent | null>('/api/hero');
+        if (data) setHeroContent(data);
+      } catch {
+        // Fallback handled by Hero section
+      }
     };
     fetchHeroContent();
   }, []);
@@ -126,21 +159,7 @@ const Navbar = () => {
 
           {/* Right side buttons */}
           <div className="hidden lg:flex items-center gap-3">
-            {session && (
-              <Button 
-                onClick={() => navigate('/admin')}
-                variant="outline" 
-                size="sm"
-                className={cn(
-                  isScrolled 
-                    ? "" 
-                    : "bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground hover:bg-primary-foreground/20"
-                )}
-              >
-                <Shield className="w-4 h-4 mr-1" />
-                Admin
-              </Button>
-            )}
+            {hasClerkKey && <ClerkAdminButton isScrolled={isScrolled} />}
             {heroContent?.cv_url && (
               <Button 
                 asChild
@@ -198,12 +217,7 @@ const Navbar = () => {
               </button>
             ))}
             <div className="pt-4 px-4 border-t border-border space-y-2">
-              {session && (
-                <Button onClick={() => navigate('/admin')} variant="outline" size="sm" className="w-full">
-                  <Shield className="w-4 h-4 mr-2" />
-                  Admin Dashboard
-                </Button>
-              )}
+              {hasClerkKey && <ClerkAdminButton isScrolled={isScrolled} mobile />}
               {heroContent?.cv_url && (
                 <Button asChild variant="outline" size="sm" className="w-full">
                   <a href={heroContent.cv_url} download={`${heroContent.name?.replace(/\s+/g, '_') || 'CV'}.pdf`}>

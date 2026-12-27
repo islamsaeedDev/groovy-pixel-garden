@@ -1,7 +1,7 @@
 import { useParams, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Github, ExternalLink, ArrowLeft } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
+import { apiRequest, type Project } from '@/lib/api';
 import { fallbackProjects } from '@/lib/fallbackData';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -14,19 +14,13 @@ const ProjectDetail = () => {
   const { data: project, isLoading, error } = useQuery({
     queryKey: ['project', id],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('projects')
-        .select('*')
-        .eq('id', id)
-        .single();
-
-      if (error || !data) {
-        // Database unreachable — fall back to the saved snapshot
+      try {
+        return await apiRequest<Project>(`/api/projects?id=${encodeURIComponent(id!)}`);
+      } catch (err) {
         const fallback = fallbackProjects.find(p => p.id === id);
         if (fallback) return fallback;
-        throw error ?? new Error('Project not found');
+        throw err;
       }
-      return data;
     },
     enabled: !!id,
   });

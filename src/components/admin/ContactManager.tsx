@@ -1,16 +1,14 @@
 import { useState, useEffect } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@clerk/clerk-react';
+import { apiRequest, type ContactInfo } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
-import type { Tables } from '@/integrations/supabase/types';
-
-type ContactInfo = Tables<'contact_info'>;
-
 const ContactManager = () => {
+  const { getToken } = useAuth();
   const [contactInfo, setContactInfo] = useState<ContactInfo | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -25,20 +23,18 @@ const ContactManager = () => {
   }, []);
 
   const fetchContactInfo = async () => {
-    const { data, error } = await supabase
-      .from('contact_info')
-      .select('*')
-      .single();
-
-    if (error && error.code !== 'PGRST116') {
+    try {
+      const data = await apiRequest<ContactInfo | null>('/api/contact');
+      if (data) {
+        setContactInfo(data);
+        setFormData({
+          email: data.email,
+          phone: data.phone || '',
+          location: data.location || '',
+        });
+      }
+    } catch {
       toast.error('Error fetching contact info');
-    } else if (data) {
-      setContactInfo(data);
-      setFormData({
-        email: data.email,
-        phone: data.phone || '',
-        location: data.location || ''
-      });
     }
     setLoading(false);
   };
@@ -47,29 +43,20 @@ const ContactManager = () => {
     e.preventDefault();
     setSaving(true);
 
-    if (contactInfo) {
-      const { error } = await supabase
-        .from('contact_info')
-        .update(formData)
-        .eq('id', contactInfo.id);
-
-      if (error) {
-        toast.error('Error updating contact info');
-      } else {
-        toast.success('Contact info updated successfully');
-        fetchContactInfo();
-      }
-    } else {
-      const { error } = await supabase
-        .from('contact_info')
-        .insert([formData]);
-
-      if (error) {
-        toast.error('Error creating contact info');
-      } else {
-        toast.success('Contact info created successfully');
-        fetchContactInfo();
-      }
+    try {
+      const token = await getToken();
+      await apiRequest<ContactInfo>('/api/contact', {
+        method: 'PUT',
+        token,
+        body: JSON.stringify({
+          id: contactInfo?.id,
+          ...formData,
+        }),
+      });
+      toast.success(contactInfo ? 'Contact info updated successfully' : 'Contact info created successfully');
+      fetchContactInfo();
+    } catch {
+      toast.error(contactInfo ? 'Error updating contact info' : 'Error creating contact info');
     }
     setSaving(false);
   };

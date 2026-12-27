@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Code, FileCode, Braces, FileType, Layers, Grid3X3, Palette, GitBranch, Wrench } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
+import { apiRequest } from '@/lib/api';
 import { fallbackSkills } from '@/lib/fallbackData';
 
 type Skill = {
@@ -30,18 +30,18 @@ const Skills = () => {
 
   useEffect(() => {
     const fetchSkills = async () => {
-      const { data, error } = await supabase
-        .from('skills')
-        .select('*')
-        .order('order_index', { ascending: true });
-
-      if (error || !data || data.length === 0) {
-        // Database unreachable or empty — show the saved snapshot instead
+      try {
+        const data = await apiRequest<Skill[]>('/api/skills');
+        if (!data || data.length === 0) {
+          setTechnicalSkills(fallbackSkills.filter(s => s.category === 'Technical'));
+          setTools(fallbackSkills.filter(s => s.category === 'Tools'));
+        } else {
+          setTechnicalSkills(data.filter(s => s.category === 'Technical'));
+          setTools(data.filter(s => s.category === 'Tools'));
+        }
+      } catch {
         setTechnicalSkills(fallbackSkills.filter(s => s.category === 'Technical'));
         setTools(fallbackSkills.filter(s => s.category === 'Tools'));
-      } else {
-        setTechnicalSkills(data.filter(s => s.category === 'Technical'));
-        setTools(data.filter(s => s.category === 'Tools'));
       }
       setLoading(false);
     };

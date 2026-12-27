@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Download, Loader2, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { supabase } from '@/integrations/supabase/client';
+import { apiRequest } from '@/lib/api';
 import { fallbackHero } from '@/lib/fallbackData';
 
 interface HeroContent {
@@ -20,16 +20,12 @@ const Hero = () => {
 
   useEffect(() => {
     const fetchHeroContent = async () => {
-      const { data, error } = await supabase
-        .from('hero_content')
-        .select('*')
-        .single();
-
-      if (error) {
+      try {
+        const data = await apiRequest<HeroContent | null>('/api/hero');
+        setHeroContent(data ?? fallbackHero);
+      } catch (error) {
         console.error('Error fetching hero content, using fallback:', error);
         setHeroContent(fallbackHero);
-      } else {
-        setHeroContent(data ?? fallbackHero);
       }
       setLoading(false);
     };

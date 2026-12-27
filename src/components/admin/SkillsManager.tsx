@@ -1,16 +1,14 @@
 import { useState, useEffect } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@clerk/clerk-react';
+import { apiRequest, type Skill } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { Plus, Edit, Trash2, Loader2 } from 'lucide-react';
-import type { Tables } from '@/integrations/supabase/types';
-
-type Skill = Tables<'skills'>;
-
 const SkillsManager = () => {
+  const { getToken } = useAuth();
   const [skills, setSkills] = useState<Skill[]>([]);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<string | null>(null);
@@ -25,15 +23,11 @@ const SkillsManager = () => {
   }, []);
 
   const fetchSkills = async () => {
-    const { data, error } = await supabase
-      .from('skills')
-      .select('*')
-      .order('category', { ascending: true });
-
-    if (error) {
-      toast.error('Error fetching skills');
-    } else {
+    try {
+      const data = await apiRequest<Skill[]>('/api/skills');
       setSkills(data || []);
+    } catch {
+      toast.error('Error fetching skills');
     }
     setLoading(false);
   };
@@ -41,31 +35,27 @@ const SkillsManager = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (editing) {
-      const { error } = await supabase
-        .from('skills')
-        .update(formData)
-        .eq('id', editing);
-
-      if (error) {
-        toast.error('Error updating skill');
-      } else {
+    try {
+      const token = await getToken();
+      if (editing) {
+        await apiRequest<Skill>(`/api/skills?id=${encodeURIComponent(editing)}`, {
+          method: 'PUT',
+          token,
+          body: JSON.stringify(formData),
+        });
         toast.success('Skill updated successfully');
-        resetForm();
-        fetchSkills();
-      }
-    } else {
-      const { error } = await supabase
-        .from('skills')
-        .insert([formData]);
-
-      if (error) {
-        toast.error('Error creating skill');
       } else {
+        await apiRequest<Skill>('/api/skills', {
+          method: 'POST',
+          token,
+          body: JSON.stringify(formData),
+        });
         toast.success('Skill created successfully');
-        resetForm();
-        fetchSkills();
       }
+      resetForm();
+      fetchSkills();
+    } catch {
+      toast.error(editing ? 'Error updating skill' : 'Error creating skill');
     }
   };
 
@@ -81,16 +71,16 @@ const SkillsManager = () => {
   const handleDelete = async (id: string) => {
     if (!confirm('Are you sure you want to delete this skill?')) return;
 
-    const { error } = await supabase
-      .from('skills')
-      .delete()
-      .eq('id', id);
-
-    if (error) {
-      toast.error('Error deleting skill');
-    } else {
+    try {
+      const token = await getToken();
+      await apiRequest(`/api/skills?id=${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        token,
+      });
       toast.success('Skill deleted successfully');
       fetchSkills();
+    } catch {
+      toast.error('Error deleting skill');
     }
   };
 

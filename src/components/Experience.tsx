@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Calendar, MapPin, Briefcase } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
-import { supabase } from '@/integrations/supabase/client';
+import { apiRequest } from '@/lib/api';
 import { fallbackExperiences } from '@/lib/fallbackData';
 
 type Experience = {
@@ -20,16 +20,15 @@ const Experience = () => {
 
   useEffect(() => {
     const fetchExperiences = async () => {
-      const { data, error } = await supabase
-        .from('experiences')
-        .select('*')
-        .order('order_index', { ascending: true });
-
-      if (error || !data || data.length === 0) {
-        // Database unreachable or empty — show the saved snapshot instead
+      try {
+        const data = await apiRequest<Experience[]>('/api/experiences');
+        if (!data || data.length === 0) {
+          setExperiences(fallbackExperiences);
+        } else {
+          setExperiences(data);
+        }
+      } catch {
         setExperiences(fallbackExperiences);
-      } else {
-        setExperiences(data);
       }
       setLoading(false);
     };

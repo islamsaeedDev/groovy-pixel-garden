@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
-import { supabase } from '@/integrations/supabase/client';
+import { apiRequest } from '@/lib/api';
 import { fallbackAbout, fallbackContact } from '@/lib/fallbackData';
 
 type AboutContent = {
@@ -22,13 +22,17 @@ const About = () => {
 
   useEffect(() => {
     const fetchData = async () => {
-      const [aboutRes, contactRes] = await Promise.all([
-        supabase.from('about_content').select('*').maybeSingle(),
-        supabase.from('contact_info').select('*').maybeSingle(),
+      const [aboutRes, contactRes] = await Promise.allSettled([
+        apiRequest<AboutContent | null>('/api/about'),
+        apiRequest<ContactInfo | null>('/api/contact'),
       ]);
 
-      setAboutContent(aboutRes.data ?? fallbackAbout);
-      setContactInfo(contactRes.data ?? fallbackContact);
+      setAboutContent(
+        aboutRes.status === 'fulfilled' && aboutRes.value ? aboutRes.value : fallbackAbout,
+      );
+      setContactInfo(
+        contactRes.status === 'fulfilled' && contactRes.value ? contactRes.value : fallbackContact,
+      );
       setLoading(false);
     };
 

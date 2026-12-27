@@ -1,5 +1,4 @@
 import { useState, useRef } from 'react';
-import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -13,7 +12,7 @@ interface ImageUploadProps {
   label?: string;
 }
 
-const ImageUpload = ({ value, onChange, folder = 'general', label = 'Image' }: ImageUploadProps) => {
+const ImageUpload = ({ value, onChange, label = 'Image' }: ImageUploadProps) => {
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -21,40 +20,32 @@ const ImageUpload = ({ value, onChange, folder = 'general', label = 'Image' }: I
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Validate file type
     const validTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
     if (!validTypes.includes(file.type)) {
       toast.error('Invalid file type. Please upload a JPEG, PNG, WebP, or GIF image.');
       return;
     }
 
-    // Validate file size (5MB max)
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('File too large. Maximum size is 5MB.');
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error('File too large. Maximum size is 2MB.');
       return;
     }
 
     setUploading(true);
 
     try {
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${folder}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(new Error('Failed to read image file'));
+        reader.readAsDataURL(file);
+      });
 
-      const { error: uploadError } = await supabase.storage
-        .from('portfolio-images')
-        .upload(fileName, file);
-
-      if (uploadError) throw uploadError;
-
-      const { data: { publicUrl } } = supabase.storage
-        .from('portfolio-images')
-        .getPublicUrl(fileName);
-
-      onChange(publicUrl);
-      toast.success('Image uploaded successfully');
-    } catch (error: any) {
-      console.error('Upload error:', error);
-      toast.error(error.message || 'Failed to upload image');
+      onChange(dataUrl);
+      toast.success('Image attached successfully');
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : 'Failed to process image';
+      toast.error(message);
     } finally {
       setUploading(false);
       if (fileInputRef.current) {
@@ -70,12 +61,12 @@ const ImageUpload = ({ value, onChange, folder = 'general', label = 'Image' }: I
   return (
     <div className="space-y-2">
       <Label>{label}</Label>
-      
+
       {value ? (
         <div className="relative inline-block">
-          <img 
-            src={value} 
-            alt="Uploaded" 
+          <img
+            src={value}
+            alt="Uploaded"
             className="w-32 h-32 object-cover rounded-lg border border-border"
           />
           <Button
@@ -90,7 +81,7 @@ const ImageUpload = ({ value, onChange, folder = 'general', label = 'Image' }: I
         </div>
       ) : (
         <div className="flex items-center gap-4">
-          <div 
+          <div
             className="w-32 h-32 border-2 border-dashed border-border rounded-lg flex items-center justify-center bg-muted/50 cursor-pointer hover:bg-muted transition-colors"
             onClick={() => fileInputRef.current?.click()}
           >
@@ -115,27 +106,36 @@ const ImageUpload = ({ value, onChange, folder = 'general', label = 'Image' }: I
         disabled={uploading}
       />
 
-      {!value && (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => fileInputRef.current?.click()}
-          disabled={uploading}
-        >
-          {uploading ? (
-            <>
-              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-              Uploading...
-            </>
-          ) : (
-            <>
-              <Upload className="h-4 w-4 mr-2" />
-              Upload Image
-            </>
-          )}
-        </Button>
-      )}
+      <div className="flex flex-col sm:flex-row gap-2">
+        {!value && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={uploading}
+          >
+            {uploading ? (
+              <>
+                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                Processing...
+              </>
+            ) : (
+              <>
+                <Upload className="h-4 w-4 mr-2" />
+                Upload Image
+              </>
+            )}
+          </Button>
+        )}
+        <Input
+          type="url"
+          value={value && !value.startsWith('data:') ? value : ''}
+          onChange={(e) => onChange(e.target.value || null)}
+          placeholder="Or paste an image URL (https://...)"
+          className="h-9"
+        />
+      </div>
     </div>
   );
 };

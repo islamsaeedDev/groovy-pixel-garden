@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { supabase } from '@/integrations/supabase/client';
+import { useClerk } from '@clerk/clerk-react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { LogOut, Home } from 'lucide-react';
@@ -14,15 +14,16 @@ import ContactManager from '@/components/admin/ContactManager';
 
 const Admin = () => {
   const navigate = useNavigate();
+  const { signOut } = useClerk();
   const [activeTab, setActiveTab] = useState('projects');
 
   const handleSignOut = async () => {
-    const { error } = await supabase.auth.signOut();
-    if (error) {
-      toast.error('Error signing out');
-    } else {
+    try {
+      await signOut();
       toast.success('Signed out successfully');
       navigate('/');
+    } catch {
+      toast.error('Error signing out');
     }
   };
 

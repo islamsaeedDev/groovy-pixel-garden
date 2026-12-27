@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@clerk/clerk-react';
+import { apiRequest, type Project } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -7,7 +8,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { Plus, Loader2, GripVertical } from 'lucide-react';
-import type { Tables } from '@/integrations/supabase/types';
 import ImageUpload from './ImageUpload';
 import SortableProjectItem from './SortableProjectItem';
 import {
@@ -26,9 +26,8 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 
-type Project = Tables<'projects'>;
-
 const ProjectsManager = () => {
+  const { getToken } = useAuth();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<string | null>(null);
@@ -53,15 +52,11 @@ const ProjectsManager = () => {
   }, []);
 
   const fetchProjects = async () => {
-    const { data, error } = await supabase
-      .from('projects')
-      .select('*')
-      .order('order_index', { ascending: true });
-
-    if (error) {
-      toast.error('Error fetching projects');
-    } else {
+    try {
+      const data = await apiRequest<Project[]>('/api/projects');
       setProjects(data || []);
+    } catch {
+      toast.error('Error fetching projects');
     }
     setLoading(false);
   };
@@ -76,32 +71,29 @@ const ProjectsManager = () => {
       const newProjects = arrayMove(projects, oldIndex, newIndex);
       setProjects(newProjects);
 
-      // Update order_index for all affected projects
-      const updates = newProjects.map((project, index) => ({
+      const items = newProjects.map((project, index) => ({
         id: project.id,
         order_index: index,
       }));
 
-      for (const update of updates) {
-        const { error } = await supabase
-          .from('projects')
-          .update({ order_index: update.order_index })
-          .eq('id', update.id);
-
-        if (error) {
-          toast.error('Error saving order');
-          fetchProjects(); // Revert on error
-          return;
-        }
+      try {
+        const token = await getToken();
+        await apiRequest('/api/projects', {
+          method: 'POST',
+          token,
+          body: JSON.stringify({ action: 'reorder', items }),
+        });
+        toast.success('Order updated');
+      } catch {
+        toast.error('Error saving order');
+        fetchProjects();
       }
-
-      toast.success('Order updated');
     }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     const projectData = {
       title: formData.title,
       description: formData.description,
@@ -111,32 +103,27 @@ const ProjectsManager = () => {
       tags: formData.tags.split(',').map(t => t.trim()).filter(Boolean),
     };
 
-    if (editing) {
-      const { error } = await supabase
-        .from('projects')
-        .update(projectData)
-        .eq('id', editing);
-
-      if (error) {
-        toast.error('Error updating project');
-      } else {
+    try {
+      const token = await getToken();
+      if (editing) {
+        await apiRequest<Project>(`/api/projects?id=${encodeURIComponent(editing)}`, {
+          method: 'PUT',
+          token,
+          body: JSON.stringify(projectData),
+        });
         toast.success('Project updated successfully');
-        resetForm();
-        fetchProjects();
-      }
-    } else {
-      const newOrderIndex = projects.length;
-      const { error } = await supabase
-        .from('projects')
-        .insert([{ ...projectData, order_index: newOrderIndex }]);
-
-      if (error) {
-        toast.error('Error creating project');
       } else {
+        await apiRequest<Project>('/api/projects', {
+          method: 'POST',
+          token,
+          body: JSON.stringify({ ...projectData, order_index: projects.length }),
+        });
         toast.success('Project created successfully');
-        resetForm();
-        fetchProjects();
       }
+      resetForm();
+      fetchProjects();
+    } catch {
+      toast.error(editing ? 'Error updating project' : 'Error creating project');
     }
   };
 
@@ -155,16 +142,16 @@ const ProjectsManager = () => {
   const handleDelete = async (id: string) => {
     if (!confirm('Are you sure you want to delete this project?')) return;
 
-    const { error } = await supabase
-      .from('projects')
-      .delete()
-      .eq('id', id);
-
-    if (error) {
-      toast.error('Error deleting project');
-    } else {
+    try {
+      const token = await getToken();
+      await apiRequest(`/api/projects?id=${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        token,
+      });
       toast.success('Project deleted successfully');
       fetchProjects();
+    } catch {
+      toast.error('Error deleting project');
     }
   };
 

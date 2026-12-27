@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Mail, Phone, MapPin, Linkedin, Github, ExternalLink } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { supabase } from '@/integrations/supabase/client';
+import { apiRequest } from '@/lib/api';
 import { fallbackContact } from '@/lib/fallbackData';
 
 type ContactInfo = {
@@ -23,12 +23,12 @@ const Contact = () => {
 
   useEffect(() => {
     const fetchContactInfo = async () => {
-      const { data } = await supabase
-        .from('contact_info')
-        .select('*')
-        .maybeSingle();
-
-      setContactInfo(data ?? fallbackContact);
+      try {
+        const data = await apiRequest<ContactInfo | null>('/api/contact');
+        setContactInfo(data ?? fallbackContact);
+      } catch {
+        setContactInfo(fallbackContact);
+      }
       setLoading(false);
     };
 

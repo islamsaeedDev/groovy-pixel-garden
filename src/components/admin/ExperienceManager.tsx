@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@clerk/clerk-react';
+import { apiRequest, type Experience } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -7,11 +8,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { Plus, Edit, Trash2, Loader2 } from 'lucide-react';
-import type { Tables } from '@/integrations/supabase/types';
-
-type Experience = Tables<'experiences'>;
-
 const ExperienceManager = () => {
+  const { getToken } = useAuth();
   const [experiences, setExperiences] = useState<Experience[]>([]);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<string | null>(null);
@@ -28,22 +26,18 @@ const ExperienceManager = () => {
   }, []);
 
   const fetchExperiences = async () => {
-    const { data, error } = await supabase
-      .from('experiences')
-      .select('*')
-      .order('order_index', { ascending: true });
-
-    if (error) {
-      toast.error('Error fetching experiences');
-    } else {
+    try {
+      const data = await apiRequest<Experience[]>('/api/experiences');
       setExperiences(data || []);
+    } catch {
+      toast.error('Error fetching experiences');
     }
     setLoading(false);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     const experienceData = {
       title: formData.title,
       company: formData.company,
@@ -52,31 +46,27 @@ const ExperienceManager = () => {
       technologies: formData.technologies.split(',').map(t => t.trim()).filter(Boolean),
     };
 
-    if (editing) {
-      const { error } = await supabase
-        .from('experiences')
-        .update(experienceData)
-        .eq('id', editing);
-
-      if (error) {
-        toast.error('Error updating experience');
-      } else {
+    try {
+      const token = await getToken();
+      if (editing) {
+        await apiRequest<Experience>(`/api/experiences?id=${encodeURIComponent(editing)}`, {
+          method: 'PUT',
+          token,
+          body: JSON.stringify(experienceData),
+        });
         toast.success('Experience updated successfully');
-        resetForm();
-        fetchExperiences();
-      }
-    } else {
-      const { error } = await supabase
-        .from('experiences')
-        .insert([experienceData]);
-
-      if (error) {
-        toast.error('Error creating experience');
       } else {
+        await apiRequest<Experience>('/api/experiences', {
+          method: 'POST',
+          token,
+          body: JSON.stringify(experienceData),
+        });
         toast.success('Experience created successfully');
-        resetForm();
-        fetchExperiences();
       }
+      resetForm();
+      fetchExperiences();
+    } catch {
+      toast.error(editing ? 'Error updating experience' : 'Error creating experience');
     }
   };
 
@@ -94,16 +84,16 @@ const ExperienceManager = () => {
   const handleDelete = async (id: string) => {
     if (!confirm('Are you sure you want to delete this experience?')) return;
 
-    const { error } = await supabase
-      .from('experiences')
-      .delete()
-      .eq('id', id);
-
-    if (error) {
-      toast.error('Error deleting experience');
-    } else {
+    try {
+      const token = await getToken();
+      await apiRequest(`/api/experiences?id=${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        token,
+      });
       toast.success('Experience deleted successfully');
       fetchExperiences();
+    } catch {
+      toast.error('Error deleting experience');
     }
   };
 
