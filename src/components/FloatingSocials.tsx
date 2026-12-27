@@ -1,11 +1,15 @@
-import { Github, Linkedin, Mail, Twitter } from 'lucide-react';
+import { Github, Linkedin, Mail, Twitter } from "lucide-react";
 
 const FloatingSocials = () => {
   const socials = [
-    { icon: Github, href: 'https://github.com', label: 'GitHub' },
-    { icon: Linkedin, href: 'https://linkedin.com', label: 'LinkedIn' },
-    { icon: Twitter, href: 'https://twitter.com', label: 'Twitter' },
-    { icon: Mail, href: 'mailto:islam@example.com', label: 'Email' },
+    { icon: Github, href: "http://github.com/islamsaeedDev", label: "GitHub" },
+    {
+      icon: Linkedin,
+      href: "https://www.linkedin.com/in/islam--saeed",
+      label: "LinkedIn",
+    },
+    // { icon: Twitter, href: 'https://twitter.com', label: 'Twitter' },
+    { icon: Mail, href: "mailto:eslamsaeed892@gmail.com", label: "Email" },
   ];
 
   return (
