@@ -1,7 +1,13 @@
-import { SignIn, Show } from '@clerk/react';
-import { Navigate, useNavigate } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Show, SignIn } from "@clerk/react";
+import { Navigate, useNavigate } from "react-router-dom";
 
 const hasClerkKey = Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
 
@@ -15,11 +21,17 @@ const Auth = () => {
           <CardHeader>
             <CardTitle className="text-2xl">Clerk Setup Required</CardTitle>
             <CardDescription>
-              Set <code>VITE_CLERK_PUBLISHABLE_KEY</code> and <code>CLERK_SECRET_KEY</code> in your environment variables to enable authentication.
+              Set <code>VITE_CLERK_PUBLISHABLE_KEY</code> and{" "}
+              <code>CLERK_SECRET_KEY</code> in your environment variables to
+              enable authentication.
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Button variant="ghost" className="w-full" onClick={() => navigate('/')}>
+            <Button
+              variant="ghost"
+              className="w-full"
+              onClick={() => navigate("/")}
+            >
               Back to Portfolio
             </Button>
           </CardContent>
@@ -40,13 +52,17 @@ const Auth = () => {
           forceRedirectUrl="/admin"
           appearance={{
             elements: {
-              footerAction: { display: 'none' },
-              socialButtons: { display: 'none' },
-              dividerRow: { display: 'none' },
+              footerAction: { display: "none" },
+              socialButtons: { display: "none" },
+              dividerRow: { display: "none" },
             },
           }}
         />
-        <Button variant="ghost" className="text-primary-foreground" onClick={() => navigate('/')}>
+        <Button
+          variant="ghost"
+          className="text-primary-foreground"
+          onClick={() => navigate("/")}
+        >
           Back to Portfolio
         </Button>
       </Show>
