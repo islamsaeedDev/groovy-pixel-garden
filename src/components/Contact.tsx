@@ -1,16 +1,16 @@
-import { useEffect, useState } from "react";
-import {
-  Mail,
-  Phone,
-  MapPin,
-  Linkedin,
-  Github,
-  ExternalLink,
-} from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { apiRequest } from "@/lib/api";
 import { fallbackContact } from "@/lib/fallbackData";
+import {
+  ExternalLink,
+  Github,
+  Linkedin,
+  Mail,
+  MapPin,
+  Phone,
+} from "lucide-react";
+import { useEffect, useState } from "react";
 
 type ContactInfo = {
   email: string;
@@ -54,7 +54,7 @@ const Contact = () => {
     {
       icon: Mail,
       label: "Email",
-      value: contactInfo?.email || "islamsaeed891@gmail.com",
+      value: contactInfo?.email || "islamsaeedw@gmail.com",
       href: `mailto:${contactInfo?.email || "islamsaeedw@gmail.com"}`,
     },
     {
